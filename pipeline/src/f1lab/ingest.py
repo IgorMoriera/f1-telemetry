@@ -1,4 +1,4 @@
-"""Ingestion orchestration: OpenF1 sessions and telemetry -> Parquet tables.
+"""Ingestion orchestration: OpenF1 (2023 onwards) and TracingInsights (2018-2022) sessions and telemetry -> Parquet tables.
 
 State is derived from the tables themselves (no separate state file), which keeps runs idempotent
 and resumable: a session that already has rows in `sessions/laps/{year}` is skipped unless forced.
@@ -12,12 +12,13 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pandas as pd
 
-from . import schemas
-from .sources import f1db, openf1
+from . import config, schemas
+from .sources import f1db, openf1, tracing
 from .store import read_table, write_table
 from .transform import crosswalk
 from .transform import laps as laps_t
 from .transform import telemetry as tel
+from .transform import tracing as tracing_t
 
 # Tables derived from a session bundle, in the order we write them.
 SESSION_TABLES = ["laps", "stints", "pit", "weather", "race_control", "overtakes", "results", "drivers"]
@@ -42,26 +43,54 @@ def upsert(rel_path: str, new: pd.DataFrame, schema_name: str, sort_by: list[str
     write_table(merged, rel_path, schema=schemas.schema(schema_name), sort_by=sort_by, row_group_size=row_group_size)
 
 
-def refresh_dim_sessions(years: list[int]) -> pd.DataFrame:
-    """Rebuild `dim/sessions` rows for `years` from OpenF1 + the f1db calendar and save the table."""
+def _tracing_sessions(year: int, races: pd.DataFrame) -> pd.DataFrame:
+    """`dim/sessions` rows of a TracingInsights season: reads each session clock and the circuit key of the weekend."""
+    events = tracing.events(year)
+    windows: dict[tuple[int, str], tuple[str | None, str | None]] = {}
+    circuit_keys: dict[int, int | None] = {}
+    for rnd, ev in events.items():
+        for stype, folder in ev["sessions"].items():
+            windows[(rnd, stype)] = tracing_t.session_window(tracing.get_json(year, ev["folder"], folder, "session_info.json"))
+        corners = tracing.get_json(year, ev["folder"], ev["sessions"].get("R", next(iter(ev["sessions"].values()))), "corners.json") or {}
+        circuit_keys[rnd] = corners.get("CircuitKey")
+    return crosswalk.build_sessions_tracing(year, races, events, windows, circuit_keys)
+
+
+def refresh_dim_sessions(years: list[int], force: bool = False) -> pd.DataFrame:
+    """Rebuild `dim/sessions` rows for `years` (OpenF1 + f1db calendar, or the TracingInsights contract) and save the table.
+
+    The 2018-2022 rows never change, so they are only built when the season has no rows yet (or `force`).
+    """
     races = read_table("dim/races.parquet")
     if races.empty:
         raise SystemExit("dim/races.parquet missing: run `f1lab base` first")
     old = read_table("dim/sessions.parquet")
-    frames = []
+    if not old.empty and "source" not in old:
+        old["source"] = "openf1"
+    fresh, reused = [], []
     for y in years:
-        s = crosswalk.build_sessions(y, races, openf1.sessions(y))
+        if y < config.OPENF1_FIRST_YEAR:
+            have = old[old["year"] == y] if not old.empty else old
+            if not have.empty and not force:
+                reused.append(have)
+                continue
+            s = _tracing_sessions(y, races)
+        else:
+            s = crosswalk.build_sessions(y, races, openf1.sessions(y))
+            if not s.empty:
+                s["source"] = "openf1"
         if not s.empty:
-            frames.append(s)
-    if not frames:
+            fresh.append(s)
+    if not fresh and not reused:
         return old
-    new = pd.concat(frames, ignore_index=True)
+    new = pd.concat(fresh, ignore_index=True) if fresh else pd.DataFrame()
     if not old.empty:
         keep = old[~old["year"].isin(years)]
-        # Keep telemetry flags of rows we are rebuilding.
-        flags = old.set_index("session_id")[["ref_length_m", "has_telemetry"]]
-        new = new.join(flags, on="session_id")
-        new = pd.concat([keep, new], ignore_index=True)
+        if not new.empty:
+            # Keep telemetry flags of rows we are rebuilding.
+            flags = old.set_index("session_id")[["ref_length_m", "has_telemetry"]]
+            new = new.join(flags, on="session_id")
+        new = pd.concat([keep, *reused, new], ignore_index=True)
     for col, default in (("ref_length_m", np.nan), ("has_telemetry", False)):
         if col not in new:
             new[col] = default
@@ -77,13 +106,52 @@ def _finished(row: pd.Series, grace_min: int = 45) -> bool:
     return end < datetime.now(UTC) - timedelta(minutes=grace_min)
 
 
+def _openf1_builder(team_map: dict[str, str]):
+    """Session -> tables from the OpenF1 API."""
+
+    def build(s: pd.Series) -> dict[str, pd.DataFrame]:
+        bundle = openf1.session_bundle(int(s["openf1_session_key"]), with_intervals=s["session_type"] in ("R", "S"))
+        return laps_t.build_laps(s["session_id"], s["session_type"], bundle, team_map)
+
+    return build
+
+
+def _tracing_builder(year: int, team_map: dict[str, str]):
+    """Session -> tables from TracingInsights files.
+
+    Tyre names of 2018 are mapped per *event*, so the builder reads every session of a weekend once and keeps the
+    weekend of the session being built (the caller walks the rounds in order).
+    """
+    events = tracing.events(year)
+    cache: dict[int, tuple[dict[str, dict], dict[str, str]]] = {}
+    warned: set[str] = set()
+
+    def build(s: pd.Series) -> dict[str, pd.DataFrame]:
+        rnd = int(s["round"])
+        if rnd not in cache:
+            ev = events[rnd]
+            bundles = {st: tracing.session_bundle(year, ev["folder"], folder) for st, folder in ev["sessions"].items()}
+            names = [c for b in bundles.values() for c in ((b.get("laps") or {}).get("compound") or [])]
+            cache.clear()
+            cache[rnd] = (bundles, tracing_t.compound_map(names))
+        bundles, compounds = cache[rnd]
+        teams = {d["team"] for d in (bundles[s["session_type"]].get("drivers") or {}).get("drivers", [])}
+        for team in sorted(teams - set(team_map) - warned):
+            warned.add(team)
+            print(f"  team '{team}' is missing from data_contracts/team_name_map.yaml: its laps get no team_id")
+        return tracing_t.session_tables(s["session_id"], s["session_type"], bundles[s["session_type"]], team_map, compounds)
+
+    return build
+
+
 def ingest_sessions(years: list[int], rounds: list[int] | None = None, force: bool = False,
                     max_sessions: int | None = None, log=print) -> int:
     """Download and transform every finished session of `years` that is not in the tables yet."""
-    dim = refresh_dim_sessions(years)
+    dim = refresh_dim_sessions(years, force)
     team_map = f1db.team_name_map()
     done = 0
     for year in years:
+        build = _tracing_builder(year, team_map) if year < config.OPENF1_FIRST_YEAR else _openf1_builder(team_map)
         existing = read_table(f"sessions/laps/{year}.parquet")
         have = set(existing["session_id"]) if not existing.empty else set()
         todo = dim[(dim["year"] == year)]
@@ -109,8 +177,7 @@ def ingest_sessions(years: list[int], rounds: list[int] | None = None, force: bo
                     break
                 t_start = time.time()
                 try:
-                    bundle = openf1.session_bundle(int(s["openf1_session_key"]), with_intervals=s["session_type"] in ("R", "S"))
-                    tables = laps_t.build_laps(s["session_id"], s["session_type"], bundle, team_map)
+                    tables = build(s)
                 except Exception as exc:  # one broken session must not stop the run: it is retried next time
                     log(f"  {s['session_id']}: FAILED ({type(exc).__name__}: {exc}), will be retried by the next run")
                     continue
@@ -170,6 +237,8 @@ def ingest_telemetry(years: list[int], rounds: list[int] | None = None, types: l
 
 def build_session_telemetry(session: pd.Series, laps: pd.DataFrame, log=print) -> tuple[pd.DataFrame, float] | None:
     """Download car_data/location for the selected laps of a session and align them on distance."""
+    if session.get("source") == "tracinginsights":
+        return _tracing_session_telemetry(session, laps, log)
     chosen = tel.select_laps(laps, session["session_type"])
     if chosen.empty:
         return None
@@ -215,3 +284,15 @@ def build_session_telemetry(session: pd.Series, laps: pd.DataFrame, log=print) -
     if not frames:
         return None
     return pd.concat(frames, ignore_index=True), ref
+
+
+def _tracing_session_telemetry(session: pd.Series, laps: pd.DataFrame, log=print) -> tuple[pd.DataFrame, float] | None:
+    """Same output as `build_session_telemetry`, from the per-lap TracingInsights files (about 8 samples per second)."""
+    year, stype = int(session["year"]), session["session_type"]
+    ev = tracing.events(year)[int(session["round"])]
+    chosen = tel.select_laps(laps, stype)
+    keys = [(r.driver, int(r.lap)) for r in chosen.itertuples(index=False)]
+    fetch = tracing.make_fetcher(year, ev["folder"], ev["sessions"][stype], keys)
+    if fetch.errors > max(3, len(keys) // 50):  # network trouble, not missing files: never save a half-downloaded session
+        raise RuntimeError(f"{fetch.errors} of {len(keys)} lap downloads failed")
+    return tracing_t.build_session_telemetry(laps, stype, fetch, log)

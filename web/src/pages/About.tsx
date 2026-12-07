@@ -3,6 +3,7 @@ import { PageHeader, Panel } from '../components/ui';
 
 const CREDITS: { name: string; url: string; what: string; license: string }[] = [
   { name: 'OpenF1', url: 'https://openf1.org', what: 'Laps, stints, pit stops, weather, race control and car telemetry (2023 onwards)', license: 'Free historical API, unofficial' },
+  { name: 'TracingInsights', url: 'https://github.com/TracingInsights', what: 'Laps, stints, pit stops, weather, race control and car telemetry for 2018-2022 (FastF1-processed files)', license: 'MIT (2019-2022), Apache-2.0 (2018)' },
   { name: 'f1db', url: 'https://github.com/f1db/f1db', what: 'Results, standings, drivers, teams, circuits and the calendar since 1950', license: 'CC BY 4.0' },
   { name: 'MultiViewer circuit API', url: 'https://multiviewer.app', what: 'Corner numbers and positions, pit-lane time loss', license: 'Unofficial API' },
   { name: 'flag-icons', url: 'https://github.com/lipis/flag-icons', what: 'Country flags', license: 'MIT' },

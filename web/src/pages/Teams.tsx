@@ -39,7 +39,7 @@ SELECT perf.team_id, perf.races, perf.points_per_race, perf.points_finish, perf.
 FROM perf LEFT JOIN qg USING (team_id) LEFT JOIN pit USING (team_id) ORDER BY perf.points_per_race DESC`;
 }
 
-/** Race pace needs lap data (2023 onwards): median clean-air lap of each team against the fastest team of the race. */
+/** Race pace needs lap data (2018 onwards): median clean-air lap of each team against the fastest team of the race. */
 async function paceSql(y: number): Promise<string> {
   const f = await parquet(`sessions/laps/${y}.parquet`);
   return `WITH l AS (
@@ -312,7 +312,7 @@ function Method({ year, hasPace }: { year: number; hasPace: boolean }) {
       </p>
       <p className="mt-2 text-xs text-muted">
         Limits: the scores describe the season, not the absolute quality of a car. A z-score depends on which teams are in the field, and with ten teams a metric can move a lot with one failed race.
-        {!hasPace && ' Race pace needs lap-by-lap data, which exists from 2023; for earlier seasons the index uses the other six metrics.'} The SQL behind the table is open in the{' '}
+        {!hasPace && ' Race pace needs lap-by-lap data, which exists from 2018; for earlier seasons the index uses the other six metrics.'} The SQL behind the table is open in the{' '}
         <Link className="text-accent hover:underline" to={sqlLabLink(seasonSql(year))}>SQL Lab</Link>.
       </p>
     </Panel>

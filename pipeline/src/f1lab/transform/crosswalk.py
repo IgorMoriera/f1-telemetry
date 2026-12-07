@@ -82,6 +82,39 @@ def build_sessions(year: int, races: pd.DataFrame, of1_sessions: pd.DataFrame) -
     return out.drop_duplicates("session_id").sort_values(["round", "start_utc"]).reset_index(drop=True)
 
 
+# TracingInsights session type -> session name shown on the site.
+_TRACING_NAMES = {"FP1": "Practice 1", "FP2": "Practice 2", "FP3": "Practice 3", "Q": "Qualifying", "R": "Race", "S": "Sprint"}
+
+
+def build_sessions_tracing(year: int, races: pd.DataFrame, events: dict[int, dict], windows: dict[tuple[int, str], tuple[str | None, str | None]],
+                           circuit_keys: dict[int, int | None]) -> pd.DataFrame:
+    """Return the `dim/sessions` rows of a TracingInsights season (2018-2022).
+
+    `events` is the committed folder contract, `windows[(round, type)]` the (start, end) of each session read from its
+    session clock, `circuit_keys[round]` the MultiViewer circuit key. When a session has no clock the race date stands in:
+    the session still counts as finished and sorts inside its weekend.
+    """
+    yr = races[races["year"] == year].set_index("round")
+    rows = []
+    for rnd, ev in sorted(events.items()):
+        if rnd not in yr.index:
+            continue
+        race = yr.loc[rnd]
+        fallback = f"{pd.Timestamp(race['date']).date()}T12:00:00+00:00"
+        for stype in ev["sessions"]:
+            start, end = windows.get((rnd, stype), (None, None))
+            rows.append(
+                {
+                    "session_id": f"{year}-{rnd:02d}-{stype}", "year": year, "round": rnd, "session_type": stype,
+                    "session_name": _TRACING_NAMES[stype], "start_utc": start or fallback, "end_utc": end or start or fallback,
+                    "race_id": int(race["race_id"]), "circuit_id": race["circuit_id"], "gp_name": race["gp_name"],
+                    "openf1_session_key": None, "openf1_meeting_key": None, "openf1_circuit_key": circuit_keys.get(rnd),
+                    "source": "tracinginsights",
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def telemetry_path(row: pd.Series) -> str:
     """Relative Parquet path of a session's telemetry: telemetry/2026/23_abu-dhabi/R.parquet."""
     return f"telemetry/{row['year']}/{int(row['round']):02d}_{slugify(row['gp_name'])}/{row['session_type']}.parquet"

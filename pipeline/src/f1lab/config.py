@@ -38,12 +38,13 @@ MIN_INTERVAL = {
     "api.multiviewer.app": 0.5,
     "www.fia.com": 10.0,  # robots.txt declares Crawl-delay: 10
     "api.github.com": 0.5,
+    "raw.githubusercontent.com": 0.02,  # TracingInsights files: thousands of small downloads, run in parallel
 }
 
 # Telemetry grid: one sample every 10 metres along the lap.
 TELEMETRY_STEP_M = 10
 
-# First season covered by OpenF1 (free historical access).
+# First season covered by OpenF1 (free historical access). Earlier seasons (2018-2022) come from TracingInsights.
 OPENF1_FIRST_YEAR = 2023
 
 

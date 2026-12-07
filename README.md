@@ -32,9 +32,9 @@ Chart state lives in the URL, so any view can be shared as a link.
 ## How it works
 
 ```
- f1db (CC BY 4.0)  OpenF1 (2023+)  MultiViewer  FIA documents
-        │               │              │              │
-        └───────────────┴──────┬───────┴──────────────┘
+ f1db (CC BY 4.0)  OpenF1 (2023+)  TracingInsights (2018-22)  MultiViewer  FIA documents
+        │               │                 │                    │            │
+        └───────────────┴─────────┬───────┴────────────────────┴────────────┘
                                ▼
               pipeline/  (Python package `f1lab`)
      clean → align telemetry on a 10 m grid → validate → Parquet (zstd)
@@ -49,8 +49,8 @@ Chart state lives in the URL, so any view can be shared as a link.
                         GitHub Pages
 ```
 
-* **Distance-aligned telemetry** is the core algorithm: OpenF1 samples cars at about 3.7 Hz on a time axis, so each lap is
-  integrated to distance, scaled to the session's reference lap length and resampled every 10 m. Two laps can then be
+* **Distance-aligned telemetry** is the core algorithm: OpenF1 samples cars at about 3.7 Hz (TracingInsights, for 2018-2022, at
+  about 8 Hz) on a time axis, so each lap is integrated to distance, scaled to the session's reference lap length and resampled every 10 m. Two laps can then be
   compared point by point. The 10 m grid is interpolation, not new resolution (see `pipeline/src/f1lab/transform/telemetry.py`).
 * **Quality gate** (`f1lab validate`): nothing is published when keys are duplicated, physical ranges are broken
   (speed, gear, throttle, brake), ids are unknown, or a table shrinks by more than 5 % against the last publication.
@@ -66,9 +66,9 @@ Chart state lives in the URL, so any view can be shared as a link.
 .github/actions/     setup-pipeline (shared by the data workflows)
 pipeline/            Python package `f1lab`: sources, transforms, Parquet writer, Hugging Face sync, CLI, tests
 web/                 The site (Vite project): pages, charts, DuckDB layer, content, tests
-data_contracts/      Team colours and the OpenF1 → f1db team-name map
+data_contracts/      Team colours, the team-name → f1db map, and the TracingInsights folder of every 2018-2022 round
 docs/                Design document, data dictionary (generated), logo guide
-scripts/             Local helpers (Windows PowerShell)
+scripts/             Local helpers (Windows PowerShell) and one-off generators
 ```
 
 ## Run it locally
@@ -101,7 +101,7 @@ npm test && npm run typecheck && npm run build
 |---|---|
 | `f1lab base` | f1db release → `dim/*` and `history/*` (1950 onwards) |
 | `f1lab pull <patterns>` | Download part of the dataset from Hugging Face (incremental runs start from it) |
-| `f1lab sessions --years …` | OpenF1 → `sessions/<table>/<year>.parquet` (2023 onwards) |
+| `f1lab sessions --years …` | OpenF1 (2023 onwards) or TracingInsights (2018-2022) → `sessions/<table>/<year>.parquet` |
 | `f1lab telemetry --years … [--rounds …] [--types …]` | Distance-aligned telemetry per session |
 | `f1lab fia --years …` | FIA document index, penalties read from the decision PDFs (10 s between requests, as robots.txt asks) |
 | `f1lab tracks` | Circuit outlines, sectors and numbered corners |
@@ -141,8 +141,11 @@ duckdb.sql("""
 """).show()
 ```
 
-Honest limits: OpenF1 starts in 2023, so lap-level data and telemetry exist from 2023 only (2018–2022 telemetry is planned
-if its quality passes the same gate). Telemetry is about 3.7 samples per second, interpolated to a 10 m grid: good for
+Honest limits: OpenF1 starts in 2023, so 2018-2022 comes from the TracingInsights archive instead (same tables, `dim/sessions.source`
+says which). It passed the quality test: lap times equal the f1db qualifying times, speed traces agree with OpenF1's to about
+3 km/h and 10 m on the 2026 season, and about 8 samples per second are available. Known defects: round 1 of 2018 is missing at the
+source, and in 2022 about one lap in six has a gap of about a second without samples (interpolated). The gap to the car ahead is
+derived from line-crossing times. Telemetry is interpolated to a 10 m grid: good for
 analysis, not for official timing differences of a few thousandths. Penalties are read from the PDFs with patterns and
 are marked `unclear` when the wording is unusual; the link to the official PDF is always the reference.
 
@@ -163,6 +166,7 @@ Logo files are optional: a missing file shows a coloured badge with the team's i
 * **Code:** MIT (see [LICENSE](LICENSE)). **Data:** non-commercial use with attribution (see the dataset card on Hugging Face).
 * [f1db](https://github.com/f1db/f1db) — CC BY 4.0 — history, calendar, dimensions. Changes: converted to Parquet, renamed and typed columns, derived classifications.
 * [OpenF1](https://openf1.org) — timing and car data from 2023.
+* [TracingInsights](https://github.com/TracingInsights) — FastF1-processed laps and telemetry for 2018-2022 (repositories `TracingInsights/2018` … `2022`; 2018: Apache-2.0, 2019-2022: MIT). Changes: reshaped into the tables above, laps selected as for OpenF1, telemetry resampled on a 10 m grid.
 * [MultiViewer](https://multiviewer.app) circuit API — corner positions.
 * [FIA documents](https://www.fia.com/documents/championships/fia-formula-one-world-championship-14) — **linked, not re-hosted**; the site reads them politely (10 s between requests).
 * [flag-icons](https://github.com/lipis/flag-icons) — MIT. Driver portraits are loaded from the address OpenF1 publishes.

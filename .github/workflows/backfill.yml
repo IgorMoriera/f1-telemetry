@@ -1,6 +1,7 @@
 name: Backfill
 
-# Manual, heavier run: ingest past seasons (OpenF1 covers 2023 onwards) and build their telemetry.
+# Manual, heavier run: ingest past seasons and build their telemetry. 2023 onwards comes from OpenF1, 2018-2022 from the
+# TracingInsights archive (about 70 s per race and 8 s per qualifying: run two seasons at a time, e.g. "2018 2019").
 # Work is saved as it goes, and the ingestion steps have their own time limit so that whatever was finished
 # is validated and published even when a season does not fit in one run. Start it again to continue:
 # sessions that are already in the dataset are skipped.
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       years:
-        description: "Seasons to ingest, space separated (e.g. 2023 2024)"
+        description: "Seasons to ingest, space separated (2018-2022 TracingInsights, 2023+ OpenF1; e.g. 2018 2019)"
         required: true
       rounds:
         description: "Only these rounds, space separated (empty = all)"
@@ -76,7 +77,7 @@ jobs:
       - name: Telemetry
         if: ${{ inputs.telemetry }}
         continue-on-error: true
-        timeout-minutes: 150
+        timeout-minutes: 240
         run: f1lab telemetry --years $YEARS ${ROUND_ARGS:-} --types $TYPES
 
       - name: Circuit outlines

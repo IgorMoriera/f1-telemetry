@@ -185,7 +185,7 @@ WHERE r.circuit_id = '${id}' ORDER BY r.year DESC`;
           ) : track.data ? (
             <TrackOutline track={track.data} detail className="mx-auto block h-[420px] w-full" />
           ) : (
-            <Empty>The outline is built from race telemetry, so it is not available for circuits without a processed race (2023 onwards).</Empty>
+            <Empty>The outline is built from race telemetry, so it is not available for circuits without a processed race (2018 onwards).</Empty>
           )}
         </ChartCard>
         <Panel title="Facts">

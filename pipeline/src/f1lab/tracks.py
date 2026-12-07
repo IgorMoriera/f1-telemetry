@@ -56,7 +56,8 @@ def build_track(session: pd.Series, laps: pd.DataFrame, tel: pd.DataFrame) -> di
         "pit_loss": None,
     }
 
-    mv = _corners(int(session["openf1_circuit_key"]), int(session["year"]))
+    key = session["openf1_circuit_key"]
+    mv = _corners(int(key), int(session["year"])) if pd.notna(key) else None
     if mv:
         track["rotation"] = mv.get("rotation", 0)
         track["pit_loss"] = mv.get("pitLoss")

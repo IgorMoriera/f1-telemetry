@@ -1,4 +1,4 @@
-# OpenF1 `team_name` -> f1db constructor id. Add a line here when OpenF1 introduces a new name.
+# OpenF1 / TracingInsights `team_name` -> f1db constructor id. Add a line here when a source introduces a new name.
 Alfa Romeo: alfa-romeo
 AlphaTauri: alphatauri
 Alpine: alpine
@@ -14,3 +14,10 @@ RB: rb
 Racing Bulls: racing-bulls
 Red Bull Racing: red-bull
 Williams: williams
+# Names used by TracingInsights for 2018-2022.
+Alfa Romeo Racing: alfa-romeo
+Force India: force-india
+Racing Point: racing-point
+Renault: renault
+Sauber: sauber
+Toro Rosso: toro-rosso

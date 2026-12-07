@@ -190,7 +190,7 @@ function Hub({ race }: { race: RaceInfo }) {
           <Panel title="Analyse this weekend">
             {mine.length === 0 ? (
               <p className="text-sm text-muted">
-                Lap-by-lap data (2023 onwards) is not available for this event. The classifications on this page come from the f1db history.
+                Lap-by-lap data (2018 onwards) is not available for this event. The classifications on this page come from the f1db history.
               </p>
             ) : (
               <ul className="space-y-1.5 text-sm">

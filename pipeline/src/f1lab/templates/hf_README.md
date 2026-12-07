@@ -12,7 +12,7 @@ viewer: false
 
 # F1 Lab Data
 
-Open Formula 1 data in Parquet: results since 1950, lap-by-lap timing and distance-aligned car telemetry since 2023,
+Open Formula 1 data in Parquet: results since 1950, lap-by-lap timing and distance-aligned car telemetry since 2018,
 circuit layouts, and the numbers behind the **F1 Telemetry Analytics** website
 ([source code](https://github.com/IgorMoriera/f1-telemetry)).
 
@@ -25,7 +25,7 @@ row counts, hashes and the last update time, and `dictionary.json` for the colum
 |---|---|
 | `dim/` | Drivers, teams (with lineage and colours), circuits and layouts, countries, races, sessions |
 | `history/` | Results, qualifying, grid, pit stops, fastest laps and standings since 1950 |
-| `sessions/<table>/<year>.parquet` | Laps, stints, pit stops, weather, race control, overtakes, results, drivers (2023 onwards) |
+| `sessions/<table>/<year>.parquet` | Laps, stints, pit stops, weather, race control, overtakes, results, drivers (2018 onwards; overtakes and results from 2023) |
 | `telemetry/<year>/<round>_<gp>/<session>.parquet` | Speed, throttle, brake, gear, rpm and position on a 10 m distance grid, one row per lap and 10 m |
 | `tracks/` | Circuit outline, sectors and numbered corners |
 | `hot/` | Tiny JSON documents read by the website |
@@ -46,6 +46,7 @@ duckdb.sql("""
 * **f1db** ([github.com/f1db/f1db](https://github.com/f1db/f1db)), licence **CC BY 4.0**: history, dimensions and calendar.
   Changes made: converted to Parquet, columns renamed and typed, derived classifications added.
 * **OpenF1** ([openf1.org](https://openf1.org)): timing and car data from 2023 onwards.
+* **TracingInsights** ([github.com/TracingInsights](https://github.com/TracingInsights)): FastF1-processed laps and car data for 2018-2022 (2018: Apache-2.0, 2019-2022: MIT), reshaped into the same tables; `dim/sessions.source` tells which source a session comes from.
 * **MultiViewer** circuit API: corner positions and pit-lane time loss.
 * FIA documents are **linked, not re-hosted**.
 

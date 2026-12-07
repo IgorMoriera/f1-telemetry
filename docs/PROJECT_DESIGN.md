@@ -11,7 +11,7 @@
 > * **CLI real** (em vez de `plan / ingest / build-gold`): `f1lab base | pull | fia | sessions | telemetry | tracks | hot | validate | docs | manifest | publish`.
 >   O estado é derivado das próprias tabelas (uma sessão já presente em `sessions/laps/{ano}` é pulada), então não há arquivo de plano.
 > * **Sem camada *gold* em Parquet:** o Elo e o *Team Performance Index* são calculados no navegador (DuckDB-WASM + `web/src/lib`), com a SQL aberta no SQL Lab.
-> * **Ainda não implementados:** Rules Hub (§9A) e camadas de IA (§9B); telemetria de 2018–2022 (D17, depende do teste de qualidade).
+> * **Ainda não implementados:** Rules Hub (§9A) e camadas de IA (§9B); telemetria de 2018–2022 passou no teste de qualidade em 07/12/2026 (D17 ✅) e entra pela fonte `tracinginsights` (ver `pipeline/src/f1lab/sources/tracing.py`).
 > * **Verificado na prática, e que muda premissas:** o OpenF1 só cobre 2023 em diante; f1db deixa `best_ms` vazio em todas as temporadas com Q1/Q2/Q3
 >   (preenchido a partir de Q1–Q3); o site da FIA lista só o último evento na página do campeonato (os eventos vêm do *drop-down* da temporada).
 > * **Decisões D1–D17:** todas confirmadas em 07/12/2026 (D1–D4 com as respostas abaixo; D5–D17 mantêm o padrão).
@@ -1020,7 +1020,7 @@ e **não** publico/commito sem sua autorização para ações externas (criar re
 | D14 | IA no lançamento | **Tier 0 + Tier 1** (busca semântica com citação, sem geração); Tiers 2–4 depois |
 | D15 | Resumos “Simple” das mudanças | Comentários verdes da FIA + explicações **revisadas por você**; IA só como “AI draft” rotulado |
 | D16 | Contato com TracingInsights / OpenF1 | **Sim:** avisar, creditar, limitar a frequência |
-| D17 | Telemetria 2018–2022 na v1 | Entra se o teste de qualidade (§7.2 H3 e Fase 3) passar; senão vai para a v1.1 |
+| D17 | Telemetria 2018–2022 na v1 | ✅ **Teste de qualidade passou (07/12/2026)** → entra na v1: voltas e telemetria via TracingInsights, `dim/sessions.source = 'tracinginsights'`. Resultado: tempos de volta iguais aos do f1db; velocidade ≈ OpenF1 (correlação 0,99, ~3 km/h e ~10 m de diferença em 2026); ~8 amostras/s; falhas conhecidas: 1ª etapa de 2018 ausente na fonte e, em 2022, ~1 volta em 6 com um buraco de ~1 s nas amostras |
 
 ---
 

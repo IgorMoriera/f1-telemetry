@@ -15,7 +15,7 @@ export interface MetricDef {
 }
 
 export const METRICS: MetricDef[] = [
-  { key: 'race_pace', label: 'Race pace', unit: '% off the fastest team', better: 'low', weight: 3, digits: 2, help: 'Median lap time in clean air on representative laps, compared with the fastest team of that race, averaged over the races. Only available where lap data exists (2023 onwards).' },
+  { key: 'race_pace', label: 'Race pace', unit: '% off the fastest team', better: 'low', weight: 3, digits: 2, help: 'Median lap time in clean air on representative laps, compared with the fastest team of that race, averaged over the races. Only available where lap data exists (2018 onwards).' },
   { key: 'quali_gap', label: 'Qualifying pace', unit: '% off pole', better: 'low', weight: 3, digits: 2, help: 'Best qualifying lap of the team in each race compared with the pole lap, averaged over the season.' },
   { key: 'points_per_race', label: 'Points per race', unit: 'pts', better: 'high', weight: 2, digits: 1, help: 'Championship points scored in Grand Prix races (sprint points excluded) divided by the number of races entered.' },
   { key: 'points_finish', label: 'Points finishes', unit: '% of starts', better: 'high', weight: 1, digits: 0, help: 'Share of race starts that ended in the points zone (top 10): a measure of both cars delivering.' },
