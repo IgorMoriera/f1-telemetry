@@ -83,12 +83,19 @@ jobs:
         timeout-minutes: 30
         run: f1lab fia --years $YEARS --max-pdfs 40
 
+      # Sessions and telemetry save their work as they go and are resumable, so a failure or a time-out here must not
+      # throw away what was finished: the later steps still validate and publish it, and the next run continues.
       - name: Sessions (OpenF1 laps, stints, pit stops, weather, race control)
+        id: sessions
         if: env.READY == 'true'
+        continue-on-error: true
+        timeout-minutes: 120
         run: f1lab sessions --years $YEARS
 
       - name: Telemetry (distance-aligned laps)
+        id: telemetry
         if: env.READY == 'true'
+        continue-on-error: true
         timeout-minutes: 180
         run: f1lab telemetry --years $YEARS
 
@@ -106,8 +113,16 @@ jobs:
 
       - name: Publish to Hugging Face
         if: env.READY == 'true'
+        env:
+          SESSIONS_OUTCOME: ${{ steps.sessions.outcome }}
+          TELEMETRY_OUTCOME: ${{ steps.telemetry.outcome }}
         run: |
           f1lab publish --message "Data update $(date -u +%Y-%m-%dT%H:%MZ)" | tee publish.log
           echo "### Data update" >> "$GITHUB_STEP_SUMMARY"
           echo "Seasons: $YEARS" >> "$GITHUB_STEP_SUMMARY"
           echo "Result: $(tail -n 1 publish.log)" >> "$GITHUB_STEP_SUMMARY"
+          # A warning (not a failure, so no e-mail at every run) when an ingestion step did not finish.
+          if [ "$SESSIONS_OUTCOME" != "success" ] || [ "$TELEMETRY_OUTCOME" != "success" ]; then
+            echo "::warning::Sessions ($SESSIONS_OUTCOME) or telemetry ($TELEMETRY_OUTCOME) did not finish. What was done is published and the next run continues."
+            echo "Warning: sessions $SESSIONS_OUTCOME, telemetry $TELEMETRY_OUTCOME (partial update, the next run continues)" >> "$GITHUB_STEP_SUMMARY"
+          fi
