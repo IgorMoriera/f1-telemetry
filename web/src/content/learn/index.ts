@@ -1,12 +1,18 @@
 // Learn content registry: topics, articles and a small search over their text.
 import { afterTheRace } from './articles/after-the-race';
+import { brakes } from './articles/brakes';
 import { changesFor2027 } from './articles/changes-for-2027';
+import { driverAids } from './articles/driver-aids';
 import { driverProtection } from './articles/driver-protection';
 import { driversAndReserves } from './articles/drivers-and-reserves';
 import { engineParts } from './articles/engine-parts-and-grid-penalties';
 import { factoryShutdown } from './articles/factory-shutdown';
 import { finishAndPodium } from './articles/finish-and-podium';
 import { flagsAndSafetyCar } from './articles/flags-and-safety-car';
+import { flexibleWings } from './articles/flexible-wings';
+import { fuel } from './articles/fuel';
+import { gearbox } from './articles/gearbox';
+import { materials } from './articles/materials';
 import { overtakingAndActiveAero } from './articles/overtaking-and-active-aero';
 import { parcFermeBeforeRace } from './articles/parc-ferme-before-race';
 import { pitLane } from './articles/pit-lane';
@@ -14,14 +20,17 @@ import { pointsAndChampionships } from './articles/points-and-championships';
 import { powerUnitAndEnergy } from './articles/power-unit-and-energy';
 import { raceDistance } from './articles/race-distance';
 import { raceStart } from './articles/race-start';
+import { radioAndTelemetry } from './articles/radio-and-telemetry';
 import { redFlagsAndRestarts } from './articles/red-flags-and-restarts';
 import { safetyCarInDetail } from './articles/safety-car-in-detail';
 import { sprintWeekend } from './articles/sprint-weekend';
 import { stewardsAndPenalties } from './articles/stewards-and-penalties';
+import { suspensionAndSteering } from './articles/suspension-and-steering';
 import { teamAtTheTrack } from './articles/team-at-the-track';
 import { testing } from './articles/testing';
 import { tyres } from './articles/tyres';
 import { weekendAndQualifying } from './articles/weekend-and-qualifying';
+import { weightAndSize } from './articles/weight-and-size';
 import { walkBlocks, type Article, type Block, type Topic, type TopicId } from './types';
 
 export const TOPICS: Topic[] = [
@@ -29,7 +38,7 @@ export const TOPICS: Topic[] = [
   { id: 'points', title: 'Points and championships', blurb: 'How points are scored, how ties are broken and what a title is worth.' },
   { id: 'rules', title: 'Rules on track', blurb: 'Flags, the Safety Car, red flags and restarts, and the pit lane.' },
   { id: 'stewards', title: 'Stewards and penalties', blurb: 'How incidents are judged and what every penalty means.' },
-  { id: 'cars', title: 'The cars', blurb: 'Tyres, moving wings, hybrid power, protection, parc fermé and what the FIA measures.' },
+  { id: 'cars', title: 'The cars', blurb: 'Tyres, wings, power, fuel, brakes, electronics, protection and what the FIA checks.' },
   { id: 'teams', title: 'Teams and drivers', blurb: 'Reserve drivers, staff limits, curfews, testing and the summer break.' },
 ];
 
@@ -49,8 +58,17 @@ export const ARTICLES: Article[] = [
   stewardsAndPenalties,
   tyres,
   overtakingAndActiveAero,
+  flexibleWings,
   powerUnitAndEnergy,
   engineParts,
+  fuel,
+  gearbox,
+  brakes,
+  suspensionAndSteering,
+  weightAndSize,
+  materials,
+  driverAids,
+  radioAndTelemetry,
   driverProtection,
   afterTheRace,
   parcFermeBeforeRace,

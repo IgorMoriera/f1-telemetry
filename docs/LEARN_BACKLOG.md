@@ -45,16 +45,16 @@ Regras editoriais (os testes em `web/src/content/learn/learn.test.ts` cobram):
 - [x] O motor de 2026 e o orçamento de energia
 - [x] Peças de motor e punições no grid
 - [x] O que protege o piloto
-- [ ] Peso e dimensões do carro (C2, C4)
+- [x] Peso e dimensões do carro (C2, C4)
 - [ ] Auxílios ao piloto que são proibidos (C8, C9, C11)
-- [ ] Rádio, telemetria e a central eletrônica padrão (C8)
-- [ ] Câmbio e transmissão (C9)
-- [ ] Freios (C11)
-- [ ] Rodas, suspensão e aquecedores de pneus (C10)
+- [x] Rádio, telemetria e a central eletrônica padrão (C8)
+- [x] Câmbio e transmissão (C9)
+- [x] Freios (C11)
+- [x] Rodas, suspensão e aquecedores de pneus (C10)
 - [x] Parc fermé entre a classificação e a corrida: o que ainda pode mexer (B3.5)
-- [ ] Aerodinâmica: assoalho, asas e testes de flexibilidade (C3)
-- [ ] Combustível: tanque, amostras e fiscalização (C6, C16)
-- [ ] Materiais permitidos e proibidos (C15)
+- [x] Aerodinâmica: assoalho, asas e testes de flexibilidade (C3)
+- [x] Combustível: tanque, amostras e fiscalização (C6, C16)
+- [x] Materiais permitidos e proibidos (C15)
 
 ## Equipes e pilotos
 
