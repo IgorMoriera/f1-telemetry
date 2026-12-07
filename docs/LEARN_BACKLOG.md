@@ -34,7 +34,7 @@ Regras editoriais (os testes em `web/src/content/learn/learn.test.ts` cobram):
 ## Comissários e punições
 
 - [x] Comissários, punições e pontos na superlicença
-- [ ] Protestos, recursos e direito de revisão (ISC e Seção A)
+- [x] Protestos, recursos e direito de revisão (ISC e Seção A)
 - [ ] Quem é quem numa corrida: diretor de prova, comissários, delegados (A, B1.2)
 
 ## Os carros
@@ -61,12 +61,12 @@ Regras editoriais (os testes em `web/src/content/learn/learn.test.ts` cobram):
 - [x] Reservas, novatos e trocas de piloto
 - [x] Limite de pessoal e toque de recolher
 - [x] A pausa obrigatória das fábricas
-- [ ] Teto de gastos: o que conta e o que fica de fora (Seção D)
-- [ ] O que acontece com quem estoura o teto (D10 a D12)
-- [ ] Limites de túnel de vento e de simulação (F4)
+- [x] Teto de gastos: o que conta e o que fica de fora (Seção D)
+- [x] O que acontece com quem estoura o teto (D10 a D12)
+- [x] Limites de túnel de vento e de simulação (F4)
 - [ ] Bancos de teste de motor (F5)
-- [ ] Quem manda na F1 e como as regras mudam (Seção A)
-- [ ] Quanto custa um motor para uma equipe cliente (apêndice A7)
+- [x] Quem manda na F1 e como as regras mudam (Seção A)
+- [x] Quanto custa um motor para uma equipe cliente (apêndice A7)
 - [ ] Como uma equipe nova entra (A, D14)
 
 ## Como ler os dados do site

@@ -32,6 +32,15 @@ export const SOURCES: Record<string, DocSource> = {
     published: '2026-10-19',
     url: `${FIA}fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf`,
   },
+  'sec-d': {
+    id: 'sec-d',
+    title: '2026 Formula 1 Regulations, Section D: Financial (F1 Teams)',
+    label: 'FIA 2026 F1 Regulations, Section D',
+    short: 'Sec. D',
+    edition: 'Issue 08',
+    published: '2026-10-01',
+    url: `${FIA}fia_2026_f1_regulations_-_section_d_financial_-_f1_teams_-_iss_08_-_2026-10-01.pdf`,
+  },
   'sec-f': {
     id: 'sec-f',
     title: '2026 Formula 1 Regulations, Section F: Operational',
@@ -40,6 +49,15 @@ export const SOURCES: Record<string, DocSource> = {
     edition: 'Issue 11',
     published: '2026-10-01',
     url: `${FIA}fia_2026_f1_regulations_-_section_f_operational_-_iss_11_-_2026-10-01.pdf`,
+  },
+  isc: {
+    id: 'isc',
+    title: 'FIA International Sporting Code',
+    label: 'FIA International Sporting Code',
+    short: 'ISC',
+    edition: 'Applies from 26 June 2026',
+    published: '2026-06-25',
+    url: `${FIA}2026_international_sporting_code_fr-en_clean_version_25.06.2026.pdf`,
   },
   'isc-h': {
     id: 'isc-h',
