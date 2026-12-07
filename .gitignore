@@ -18,8 +18,8 @@ web/test-results/
 
 # Local work area (raw downloads, parquet cache). Never commit data: it lives on Hugging Face.
 .f1lab/
-work/
-data/
+/work/
+/data/
 *.parquet
 !web/public/**/*.parquet
 

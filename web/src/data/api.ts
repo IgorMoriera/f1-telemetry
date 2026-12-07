@@ -1,0 +1,78 @@
+// Small-file access (JSON) and typed shapes of the documents the pipeline publishes.
+import { dataUrl } from '../config';
+
+const cache = new Map<string, Promise<unknown>>();
+
+/** Fetch a JSON file from the dataset (memoised for the lifetime of the page). */
+export function fetchJson<T>(path: string): Promise<T> {
+  let p = cache.get(path) as Promise<T> | undefined;
+  if (!p) {
+    p = fetch(dataUrl(path)).then((r) => {
+      if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+      return r.json() as Promise<T>;
+    });
+    p.catch(() => cache.delete(path)); // do not cache failures
+    cache.set(path, p);
+  }
+  return p;
+}
+
+export interface DriverStanding {
+  pos: number; driver_id: string; code: string; name: string; country: string | null;
+  team_id: string | null; points: number; gap: number; wins: number; podiums: number;
+}
+export interface TeamStanding {
+  pos: number; team_id: string; name: string; points: number; wins: number; country: string | null; color: string;
+}
+export interface PodiumEntry {
+  pos: number; driver_id: string; code: string; name: string; team_id: string; time: string | null;
+}
+export interface RaceSummary {
+  round: number; name: string; official_name?: string; date: string; circuit_id: string; circuit?: string;
+  country: string | null; laps?: number | null; podium?: PodiumEntry[];
+  fastest_lap?: { driver_id: string; code: string; time: string | null; lap: number } | null;
+  pole?: { driver_id: string; code: string; time: string | null } | null;
+}
+export interface Current {
+  season: number; status: 'complete' | 'in_progress'; rounds_total: number; rounds_done: number;
+  drivers: DriverStanding[]; constructors: TeamStanding[];
+  progression: { rounds: { round: number; name: string; date: string }[]; drivers: Record<string, number[]>; constructors: Record<string, number[]> };
+  last_race: RaceSummary | null; next_race: { round: number; name: string; date: string; time_utc: string | null; circuit_id: string; country: string | null } | null;
+  champion: DriverStanding | null; champion_team: TeamStanding | null;
+  calendar: { round: number; name: string; date: string; circuit_id: string; country: string | null }[];
+  last_update: string; pipeline_version: string; f1db_release: string | null;
+}
+export interface Track {
+  circuit_id: string; year: number; source_session: string; ref_length_m: number; x: number[]; y: number[]; step_m: number;
+  start: [number, number]; sectors_m: number[]; rotation: number; pit_loss: { normal: string; sc: string; vsc: string } | null;
+  corners: { n: number; letter: string; d_m: number; x: number; y: number; angle: number; fit: number }[];
+}
+export interface Manifest {
+  schema_version: string; pipeline_version: string; generated_at: string;
+  files: Record<string, { bytes: number; rows: number | null; sha256: string }>;
+}
+
+/** One FIA document. Documents are linked to the FIA site, never re-hosted. */
+export interface FiaDoc {
+  title: string;
+  /** decision | infringement | summons | classification | technical | sporting | notes | other */
+  type: string;
+  published: string | null;
+  url: string;
+  number: string | null;
+  /** Filled when the PDF text says a penalty was imposed (regex based, see pipeline/sources/fia.py). */
+  penalty: { driver: string | null; car: number | null; kind: string; value: string | null; reason: string | null } | null;
+  /** penalty | no_further_action | unclear, or null when the PDF was not read. */
+  outcome: string | null;
+}
+export interface FiaYear {
+  year: number;
+  generated_at: string;
+  source: string;
+  events: { event: string; round: number | null; docs: FiaDoc[] }[];
+}
+
+export const getCurrent = () => fetchJson<Current>('hot/current.json');
+export const getFia = (year: number) => fetchJson<FiaYear>(`fia/${year}.json`);
+export const getManifest = () => fetchJson<Manifest>('manifest.json');
+export const getTrack = (circuitId: string) => fetchJson<Track>(`tracks/${circuitId}.json`);
