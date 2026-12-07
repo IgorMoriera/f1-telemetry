@@ -1,0 +1,23 @@
+name: Keep scheduled workflows enabled
+
+# GitHub switches off the scheduled workflows of a public repository after 60 days without repository activity.
+# Once a month this job asks the API to (re-)enable the data update, which restarts that timer.
+# If the update is ever disabled anyway, open Actions -> Data update -> "Enable workflow".
+
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enable the data update workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/data-update.yml/enable"

@@ -1,0 +1,92 @@
+name: Backfill
+
+# Manual, heavier run: ingest past seasons (OpenF1 covers 2023 onwards) and build their telemetry.
+# Work is saved as it goes, and the ingestion steps have their own time limit so that whatever was finished
+# is validated and published even when a season does not fit in one run. Start it again to continue:
+# sessions that are already in the dataset are skipped.
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Seasons to ingest, space separated (e.g. 2023 2024)"
+        required: true
+      rounds:
+        description: "Only these rounds, space separated (empty = all)"
+        required: false
+        default: ""
+      telemetry:
+        description: "Also build telemetry"
+        type: boolean
+        default: true
+      session_types:
+        description: "Telemetry session types: Q R SQ S"
+        required: false
+        default: "Q R SQ S"
+      refresh_base:
+        description: "Re-download the f1db release first"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      YEARS: ${{ inputs.years }}
+      ROUNDS: ${{ inputs.rounds }}
+      TYPES: ${{ inputs.session_types }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pipeline
+
+      - name: Check inputs
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::The repository secret HF_TOKEN is missing (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+          [[ "$YEARS" =~ ^[0-9]{4}( [0-9]{4})*$ ]] || { echo "::error::years must be 4-digit years separated by spaces"; exit 1; }
+          [[ "$ROUNDS" =~ ^([0-9]{1,2}( [0-9]{1,2})*)?$ ]] || { echo "::error::rounds must be numbers separated by spaces"; exit 1; }
+          [[ "$TYPES" =~ ^(Q|R|SQ|S)( (Q|R|SQ|S))*$ ]] || { echo "::error::session types must be among Q R SQ S"; exit 1; }
+          if [ -n "$ROUNDS" ]; then echo "ROUND_ARGS=--rounds $ROUNDS" >> "$GITHUB_ENV"; fi
+
+      - name: Pull the previous state
+        run: f1lab pull "dim/*" "history/*" "sessions/*" "fia/*" "tracks/*" "hot/*" "dictionary.json"
+
+      - name: Refresh dimensions and history (f1db)
+        run: |
+          if [ "${{ inputs.refresh_base }}" = "true" ] || [ ! -f "$F1LAB_DATA_DIR/dim/races.parquet" ]; then
+            f1lab base
+          fi
+
+      - name: Sessions
+        continue-on-error: true
+        timeout-minutes: 150
+        run: f1lab sessions --years $YEARS ${ROUND_ARGS:-}
+
+      - name: Telemetry
+        if: ${{ inputs.telemetry }}
+        continue-on-error: true
+        timeout-minutes: 150
+        run: f1lab telemetry --years $YEARS ${ROUND_ARGS:-} --types $TYPES
+
+      - name: Circuit outlines
+        run: f1lab tracks
+
+      - name: Home page files
+        run: f1lab hot
+
+      - name: Quality gate
+        run: f1lab validate
+
+      - name: Publish to Hugging Face
+        run: f1lab publish --message "Backfill $YEARS $(date -u +%Y-%m-%dT%H:%MZ)"

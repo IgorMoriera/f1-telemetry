@@ -1,0 +1,113 @@
+name: Data update
+
+# Incremental refresh of the Hugging Face dataset.
+#   * every 3 hours from Friday to Monday (UTC): practice, qualifying, race and the FIA decisions that follow
+#   * every day at 06:00 UTC: f1db release, calendar changes, FIA documents, housekeeping
+# The run starts from the previous state on Hugging Face (small tables only, never telemetry), adds what is new
+# and uploads only the files whose SHA-256 changed, in one atomic commit. An idle run uploads nothing.
+# Required secret: HF_TOKEN (a Hugging Face token with write access to the dataset).
+
+on:
+  schedule:
+    - cron: "0 */3 * * 5,6,0,1"
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Seasons to ingest from OpenF1, space separated (empty = current year)"
+        required: false
+        default: ""
+      refresh_base:
+        description: "Re-download the f1db release (dimensions and history)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Two runs writing to the same dataset at once could overwrite each other's work: queue instead of cancelling.
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      INPUT_YEARS: ${{ inputs.years }}
+      FORCE_BASE: ${{ (github.event_name == 'workflow_dispatch' && inputs.refresh_base) || github.event.schedule == '0 6 * * *' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pipeline
+
+      # A scheduled run on a repository whose secret is not set yet ends with a warning instead of a failure
+      # (no e-mail every 3 hours); a manual run fails loudly.
+      - name: Check configuration
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::The repository secret HF_TOKEN is missing (Settings -> Secrets and variables -> Actions)."
+              exit 1
+            fi
+            echo "::warning::The repository secret HF_TOKEN is not set: nothing was updated. Add it under Settings -> Secrets and variables -> Actions."
+            echo "READY=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          YEARS="${INPUT_YEARS:-$(date -u +%Y)}"
+          if ! [[ "$YEARS" =~ ^[0-9]{4}( [0-9]{4})*$ ]]; then
+            echo "::error::years must be 4-digit years separated by spaces, got '$YEARS'"
+            exit 1
+          fi
+          echo "YEARS=$YEARS" >> "$GITHUB_ENV"
+          echo "READY=true" >> "$GITHUB_ENV"
+
+      - name: Pull the previous state
+        if: env.READY == 'true'
+        run: f1lab pull "dim/*" "history/*" "sessions/*" "fia/*" "tracks/*" "hot/*" "dictionary.json"
+
+      - name: Refresh dimensions and history (f1db)
+        if: env.READY == 'true'
+        run: |
+          if [ "$FORCE_BASE" = "true" ] || [ ! -f "$F1LAB_DATA_DIR/dim/races.parquet" ]; then
+            f1lab base
+          else
+            echo "f1db refresh skipped (runs once a day)"
+          fi
+
+      # The FIA site is best effort: when it is down or its layout changed, the rest of the update still goes out.
+      - name: FIA documents
+        if: env.READY == 'true'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: f1lab fia --years $YEARS --max-pdfs 40
+
+      - name: Sessions (OpenF1 laps, stints, pit stops, weather, race control)
+        if: env.READY == 'true'
+        run: f1lab sessions --years $YEARS
+
+      - name: Telemetry (distance-aligned laps)
+        if: env.READY == 'true'
+        timeout-minutes: 180
+        run: f1lab telemetry --years $YEARS
+
+      - name: Circuit outlines
+        if: env.READY == 'true'
+        run: f1lab tracks --years $YEARS
+
+      - name: Home page files
+        if: env.READY == 'true'
+        run: f1lab hot
+
+      - name: Quality gate
+        if: env.READY == 'true'
+        run: f1lab validate
+
+      - name: Publish to Hugging Face
+        if: env.READY == 'true'
+        run: |
+          f1lab publish --message "Data update $(date -u +%Y-%m-%dT%H:%MZ)" | tee publish.log
+          echo "### Data update" >> "$GITHUB_STEP_SUMMARY"
+          echo "Seasons: $YEARS" >> "$GITHUB_STEP_SUMMARY"
+          echo "Result: $(tail -n 1 publish.log)" >> "$GITHUB_STEP_SUMMARY"
