@@ -1,6 +1,7 @@
 // Loading of one session's tables (laps, results, stints, pit stops) and telemetry through DuckDB-WASM.
 import { fetchJson } from './api';
 import { parquet, query } from './duck';
+import { deriveResults } from '../lib/results';
 import { groupRows, type LapTel } from '../lib/telemetry';
 
 export interface SessionInfo {
@@ -33,11 +34,14 @@ export async function loadSession(s: SessionInfo): Promise<SessionData> {
   const [laps, drivers, results, stints, pit] = await Promise.all([
     t('laps').then((f) => query<LapRow>(`SELECT driver, driver_number, team_id, lap, lap_ms, s1_ms, s2_ms, s3_ms, st_kph, is_pit_out, is_pit_in, stint, compound, tyre_age, track_status, position, gap_ahead_ms, is_clean_air, is_valid, quality_flags FROM ${f} WHERE session_id='${id}' ORDER BY driver, lap`)),
     t('drivers').then((f) => query<DriverRow>(`SELECT driver, driver_number, full_name, team_name, team_id, team_colour FROM ${f} WHERE session_id='${id}' ORDER BY driver_number`)),
-    t('results').then((f) => query<ResultRow>(`SELECT position, driver, team_id, laps, points, dnf, dns, dsq, duration_ms, gap_ms, q1_ms, q2_ms, q3_ms FROM ${f} WHERE session_id='${id}' ORDER BY position NULLS LAST`)),
+    // Results exist from 2023 (OpenF1); older seasons have laps only, so `null` means "derive them from the laps".
+    t('results')
+      .then((f) => query<ResultRow>(`SELECT position, driver, team_id, laps, points, dnf, dns, dsq, duration_ms, gap_ms, q1_ms, q2_ms, q3_ms FROM ${f} WHERE session_id='${id}' ORDER BY position NULLS LAST`))
+      .catch(() => null),
     t('stints').then((f) => query<StintRow>(`SELECT driver, stint, lap_start, lap_end, compound, tyre_age_start FROM ${f} WHERE session_id='${id}' ORDER BY driver, stint`)),
     t('pit').then((f) => query<PitRow>(`SELECT driver, lap, lane_ms, stop_ms FROM ${f} WHERE session_id='${id}' ORDER BY lap`)),
   ]);
-  return { laps, drivers, results, stints, pit };
+  return { laps, drivers, results: results ?? deriveResults(laps, s.t), stints, pit };
 }
 
 /** Load aligned telemetry for specific laps of a session ("NOR:18"). */

@@ -10,6 +10,7 @@ import { TrackMap } from '../charts/TrackMap';
 import { ChartCard } from '../components/ChartCard';
 import { chartTheme } from '../components/EChart';
 import { ColorDot, DriverAvatar } from '../components/badges';
+import { driverIdByCode } from '../lib/drivers';
 import { Check, Empty, ErrorBox, PageHeader, Segmented, Select, Spinner, useAsync } from '../components/ui';
 import { getTrack, type Track } from '../data/api';
 import { useDims } from '../data/dims';
@@ -197,8 +198,8 @@ function Loaded({
               title={row?.full_name ?? drv}
               className={`flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-xs transition-colors ${on ? 'border-transparent text-fg' : 'border-line text-muted hover:text-fg'}`}
               style={on ? { background: `${color}33`, boxShadow: `inset 0 0 0 1.5px ${color}` } : undefined}>
-              {dims.drivers && Object.values(dims.drivers).some((x) => x.c === drv) ? (
-                <DriverAvatar driverId={Object.entries(dims.drivers).find(([, x]) => x.c === drv)![0]} size={22} color={color} />
+              {driverIdByCode(dims, drv, row?.full_name) ? (
+                <DriverAvatar driverId={driverIdByCode(dims, drv, row?.full_name) as string} size={22} color={color} />
               ) : <ColorDot color={color} className="ml-1.5" />}
               <span className="font-medium">{drv}</span>
             </button>

@@ -9,6 +9,7 @@ import { DOC_TYPES, DocRow, FIA_HOME, groupDocs, PENALTY_LABEL } from '../compon
 import { Check, Empty, ErrorBox, PageHeader, Panel, Select, Spinner, useAsync } from '../components/ui';
 import { getFia, getManifest, type FiaDoc, type FiaYear } from '../data/api';
 import { useDims } from '../data/dims';
+import { driverIdByCode } from '../lib/drivers';
 import { dateLong } from '../lib/format';
 
 export default function Fia() {
@@ -98,7 +99,7 @@ function Summary({ data }: { data: FiaYear }) {
     ...baseOption(th),
     grid: { left: 70, right: 30, top: 8, bottom: 24 },
     xAxis: valueAxis(th, { minInterval: 1 }),
-    yAxis: categoryAxis(th, rows.map(([k]) => dims.drivers[Object.keys(dims.drivers).find((id) => dims.drivers[id].c === k) ?? '']?.n ?? k), { inverse: true, axisLabel: { color: th.fg, fontSize: 11 } }),
+    yAxis: categoryAxis(th, rows.map(([k]) => dims.drivers[driverIdByCode(dims, k) ?? '']?.n ?? k), { inverse: true, axisLabel: { color: th.fg, fontSize: 11 } }),
     series: [{ type: 'bar', data: rows.map(([, n]) => n), itemStyle: { color: '#f5a524' }, label: { show: true, position: 'right', color: th.fg } }],
   }));
   return (
