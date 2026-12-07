@@ -59,8 +59,11 @@ def validate(remote_files: dict | None = None) -> Report:
         # In/out laps under red flags legitimately last many minutes, so the upper bound applies to timed laps only.
         ms = laps["lap_ms"].dropna()
         rep.check((ms >= 30_000).all(), f"sessions/laps/{year}: lap_ms below 30 s")
-        timed = laps[~laps["is_pit_out"] & ~laps["is_pit_in"]]["lap_ms"].dropna()
-        rep.check((timed <= 600_000).all(), f"sessions/laps/{year}: timed laps (not in/out) above 10 min")
+        # A lap that spans a red flag (cars wait in the garage) can last half an hour; those are flagged invalid
+        # ("red,slow") by the transform. A *valid* lap above 10 min can only come from a broken timing record.
+        valid = laps["is_valid"].fillna(False).astype(bool) if "is_valid" in laps else ~laps["is_pit_out"]
+        timed = laps[valid & ~laps["is_pit_out"] & ~laps["is_pit_in"]]["lap_ms"].dropna()
+        rep.check((timed <= 600_000).all(), f"sessions/laps/{year}: valid laps above 10 min")
         per = laps.groupby("session_id")["driver"].nunique()
         rep.check((per >= 18).all(), f"sessions/laps/{year}: sessions with fewer than 18 drivers: {list(per[per < 18].index)[:5]}",
                   warn_only=True)

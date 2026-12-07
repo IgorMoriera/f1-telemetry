@@ -100,6 +100,17 @@ def test_quality_gate_accepts_clean_laps(data_dir):
     assert not [e for e in report.errors if e.startswith("sessions/laps")]
 
 
+def test_red_flag_laps_are_tolerated_but_a_valid_lap_over_ten_minutes_is_not(data_dir):
+    store.write_table(pd.DataFrame({"team_id": ["red-bull"]}), "dim/teams.parquet")
+    rows = [{"session_id": "2026-01-R", "driver": f"D{i:02d}", "lap": lap, "is_valid": True} for i in range(20) for lap in (1, 2)]
+    rows.append({"session_id": "2026-01-R", "driver": "D00", "lap": 3, "is_valid": False, "lap_ms": 1_800_000})  # red flag
+    store.write_table(_laps(rows), "sessions/laps/2026.parquet")
+    assert not [e for e in validate.validate().errors if "10 min" in e]
+    rows.append({"session_id": "2026-01-R", "driver": "D01", "lap": 3, "is_valid": True, "lap_ms": 1_800_000})
+    store.write_table(_laps(rows), "sessions/laps/2026.parquet")
+    assert [e for e in validate.validate().errors if "10 min" in e]
+
+
 def test_quality_gate_flags_shrinking_tables(data_dir):
     store.write_table(pd.DataFrame({"team_id": ["red-bull"]}), "dim/teams.parquet")
     remote = {"dim/teams.parquet": {"rows": 100}}
