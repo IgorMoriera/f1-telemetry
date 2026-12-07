@@ -71,6 +71,18 @@ def reference_length(lengths: list[float]) -> float | None:
     return float(np.median(arr)) if len(arr) >= 3 else None
 
 
+def _hold_believable_gear(gear: pd.Series) -> pd.Series:
+    """Replace impossible gear numbers by the last believable reading.
+
+    A damaged or stopping car can report nonsense (Mexico 2023 race: 33, 18, 10). Only values
+    outside 0..8 are touched, so genuine gaps keep their own handling.
+    """
+    bad = (gear < 0) | (gear > 8)
+    if not bad.any():
+        return gear
+    return gear.where(~bad, gear.where(~bad).ffill().bfill())
+
+
 def align_lap(
     t: np.ndarray,
     d: np.ndarray,
@@ -101,8 +113,10 @@ def align_lap(
         cols[c] = np.interp(grid, d, pd.to_numeric(seg[c], errors="coerce").ffill().bfill().to_numpy())
     idx = np.clip(np.searchsorted(d, grid), 0, len(d) - 1)
     for c in _NEAREST:
-        vals = pd.to_numeric(seg[c], errors="coerce").to_numpy()
-        cols[c] = vals[idx]
+        vals = pd.to_numeric(seg[c], errors="coerce")
+        if c == "n_gear":
+            vals = _hold_believable_gear(vals)
+        cols[c] = vals.to_numpy()[idx]
 
     # Position: interpolate `location` samples onto the car_data timestamps, then onto the grid.
     if loc is not None and len(loc) > 5:

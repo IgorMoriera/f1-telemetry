@@ -112,6 +112,14 @@ def test_align_lap_uses_location_when_available():
     assert lap["x"].is_monotonic_increasing
 
 
+def test_align_lap_holds_the_last_gear_over_impossible_readings():
+    cd = tel.clean_car_data(_car_data(seconds=60.0, speed_kph=180.0))
+    cd.loc[cd.index[100:130], "n_gear"] = 33  # a damaged car reporting nonsense
+    t, d, seg = tel.lap_distance(cd, T0, T0 + pd.Timedelta(seconds=60))
+    lap = tel.align_lap(t, d, seg, None, T0, ref_len=3000.0, lap_s=60.0)
+    assert (lap["gear"] == 7).all()
+
+
 def test_align_lap_rejects_a_standing_car():
     cd = tel.clean_car_data(_car_data(seconds=60.0, speed_kph=0.0))
     t, d, seg = tel.lap_distance(cd, T0, T0 + pd.Timedelta(seconds=60))
