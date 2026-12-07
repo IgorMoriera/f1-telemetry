@@ -31,7 +31,8 @@ function useTheme() {
 
 export function Layout() {
   const [light, setLight] = useTheme();
-  const [collapsed, setCollapsed] = useState(false);
+  // Start collapsed on narrow screens so the content keeps most of the width.
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia('(max-width: 767px)').matches);
   const cur = useAsync(getCurrent, []);
 
   return (
@@ -73,13 +74,13 @@ export function Layout() {
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-6 py-6">
+      <main className="min-w-0 flex-1 px-3 py-6 sm:px-6">
         <div className="mx-auto max-w-[1400px]">
           <Outlet />
         </div>
         <footer className="mx-auto mt-10 max-w-[1400px] border-t border-line pt-4 text-xs text-muted">
           Unofficial project. Not affiliated with Formula 1, the FIA or any team. F1, FORMULA ONE and related marks are trademarks of
-          Formula One Licensing B.V. Data: OpenF1, f1db (CC BY 4.0), MultiViewer, FIA documents (linked, not re-hosted).
+          Formula One Licensing B.V. Data: OpenF1, f1db (CC BY 4.0), TracingInsights, MultiViewer, FIA documents (linked, not re-hosted).
         </footer>
       </main>
     </div>

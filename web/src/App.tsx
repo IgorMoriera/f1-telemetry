@@ -14,6 +14,7 @@ const Fia = lazy(() => import('./pages/Fia'));
 const History = lazy(() => import('./pages/History'));
 const QueryLab = lazy(() => import('./pages/QueryLab'));
 const Learn = lazy(() => import('./pages/Learn'));
+const LearnArticle = lazy(() => import('./pages/LearnArticle'));
 const DataPage = lazy(() => import('./pages/DataPage'));
 const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="history" element={<History />} />
           <Route path="query" element={<QueryLab />} />
           <Route path="learn" element={<Learn />} />
+          <Route path="learn/:slug" element={<LearnArticle />} />
           <Route path="data" element={<DataPage />} />
           <Route path="about" element={<About />} />
           <Route path="*" element={<NotFound />} />
