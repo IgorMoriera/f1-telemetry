@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / web
+node_modules/
+web/dist/
+web/.vite/
+web/coverage/
+web/playwright-report/
+web/test-results/
+
+# Local work area (raw downloads, parquet cache). Never commit data: it lives on Hugging Face.
+.f1lab/
+work/
+data/
+*.parquet
+!web/public/**/*.parquet
+
+# Secrets and local env
+.env
+.env.*
+*.token
+hf_token*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

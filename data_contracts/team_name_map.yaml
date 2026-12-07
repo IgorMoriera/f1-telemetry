@@ -1,0 +1,16 @@
+# OpenF1 `team_name` -> f1db constructor id. Add a line here when OpenF1 introduces a new name.
+Alfa Romeo: alfa-romeo
+AlphaTauri: alphatauri
+Alpine: alpine
+Aston Martin: aston-martin
+Audi: audi
+Cadillac: cadillac
+Ferrari: ferrari
+Haas F1 Team: haas
+Kick Sauber: kick-sauber
+McLaren: mclaren
+Mercedes: mercedes
+RB: rb
+Racing Bulls: racing-bulls
+Red Bull Racing: red-bull
+Williams: williams
