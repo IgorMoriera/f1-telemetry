@@ -1,27 +1,51 @@
 // Learn content registry: topics, articles and a small search over their text.
 import { afterTheRace } from './articles/after-the-race';
+import { changesFor2027 } from './articles/changes-for-2027';
+import { driverProtection } from './articles/driver-protection';
+import { driversAndReserves } from './articles/drivers-and-reserves';
+import { engineParts } from './articles/engine-parts-and-grid-penalties';
+import { factoryShutdown } from './articles/factory-shutdown';
 import { flagsAndSafetyCar } from './articles/flags-and-safety-car';
+import { overtakingAndActiveAero } from './articles/overtaking-and-active-aero';
+import { pitLane } from './articles/pit-lane';
 import { pointsAndChampionships } from './articles/points-and-championships';
+import { powerUnitAndEnergy } from './articles/power-unit-and-energy';
 import { raceDistance } from './articles/race-distance';
+import { raceStart } from './articles/race-start';
 import { stewardsAndPenalties } from './articles/stewards-and-penalties';
+import { teamAtTheTrack } from './articles/team-at-the-track';
+import { tyres } from './articles/tyres';
 import { weekendAndQualifying } from './articles/weekend-and-qualifying';
 import { walkBlocks, type Article, type Block, type Topic, type TopicId } from './types';
 
 export const TOPICS: Topic[] = [
-  { id: 'races', title: 'How races work', blurb: 'Weekend format, qualifying, distance, time limits and the starting grid.' },
+  { id: 'races', title: 'How races work', blurb: 'Weekend format, qualifying, the start, distance, time limits and what changes next.' },
   { id: 'points', title: 'Points and championships', blurb: 'How points are scored, how ties are broken and what a title is worth.' },
-  { id: 'rules', title: 'Rules on track', blurb: 'Flags, the Virtual Safety Car and the Safety Car.' },
+  { id: 'rules', title: 'Rules on track', blurb: 'Flags, the Virtual Safety Car, the Safety Car and the pit lane.' },
   { id: 'stewards', title: 'Stewards and penalties', blurb: 'How incidents are judged and what every penalty means.' },
-  { id: 'cars', title: 'The cars after the race', blurb: 'Parc fermé, the scales and what the FIA measures.' },
+  { id: 'cars', title: 'The cars', blurb: 'Tyres, moving wings, hybrid power, protection and what the FIA measures.' },
+  { id: 'teams', title: 'Teams and drivers', blurb: 'Reserve drivers, staff limits, curfews and the summer break.' },
 ];
 
+// Listed in topic order: the hub shows them like this, and search ties keep this order.
 export const ARTICLES: Article[] = [
   raceDistance,
   weekendAndQualifying,
+  raceStart,
+  changesFor2027,
   pointsAndChampionships,
   flagsAndSafetyCar,
+  pitLane,
   stewardsAndPenalties,
+  tyres,
+  overtakingAndActiveAero,
+  powerUnitAndEnergy,
+  engineParts,
+  driverProtection,
   afterTheRace,
+  driversAndReserves,
+  teamAtTheTrack,
+  factoryShutdown,
 ];
 
 export const getArticle = (slug: string | undefined): Article | undefined => ARTICLES.find((a) => a.slug === slug);

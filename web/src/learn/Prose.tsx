@@ -105,7 +105,8 @@ function BlockView({ block: b }: { block: Block }) {
         <figure className="mt-4">
           {b.caption && <figcaption className="mb-1.5 text-xs text-muted">{b.caption}</figcaption>}
           <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="w-full min-w-[32rem] text-left text-sm">
+            {/* Only wide tables keep a minimum width and scroll; narrow ones wrap so a phone shows every column. */}
+            <table className={`w-full text-left text-sm ${b.head.length > 3 ? 'min-w-[32rem]' : ''}`}>
               <thead className="bg-panel2 text-xs text-muted">
                 <tr>{b.head.map((h) => <th key={h} scope="col" className="px-3 py-2 font-medium">{h}</th>)}</tr>
               </thead>

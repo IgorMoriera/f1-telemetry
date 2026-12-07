@@ -5,7 +5,7 @@
 export const ANIM_IDS = ['race-distance', 'points', 'flags', 'weekend', 'stewards', 'after-race'] as const;
 export type AnimId = (typeof ANIM_IDS)[number];
 
-export type TopicId = 'races' | 'points' | 'rules' | 'stewards' | 'cars';
+export type TopicId = 'races' | 'points' | 'rules' | 'stewards' | 'cars' | 'teams';
 
 export interface Topic {
   id: TopicId;

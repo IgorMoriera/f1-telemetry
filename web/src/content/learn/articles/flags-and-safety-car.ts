@@ -51,7 +51,7 @@ export const flagsAndSafetyCar: Article = {
     },
     {
       type: 'rule',
-      text: 'During a qualifying session, any driver who passes through a double-waved-yellow sector has that lap time deleted.',
+      text: 'In practice and qualifying, any driver who passes through a double-waved-yellow sector has that lap time deleted.',
       refs: [B('B1.8.4 b')],
     },
 

@@ -81,12 +81,12 @@ export const weekendAndQualifying: Article = {
     },
     {
       type: 'rule',
-      text: 'A penalised driver (15 or fewer cumulative unserved penalty places) gets a temporary slot equal to the qualifying position plus the penalty. If several drivers share a temporary slot, the slowest keeps it and the others take the slots just ahead. The unpenalised drivers then fill the free slots in qualifying order, and any penalised driver whose slot was beyond the end of the grid moves up to fill what is left.',
+      text: 'A penalised driver (15 or fewer cumulative grid-penalty places for the race) gets a temporary slot equal to the qualifying position plus the penalty. If several drivers share a temporary slot, the slowest keeps it and the others take the slots just ahead. The unpenalised drivers then fill the free slots in qualifying order, and any penalised driver whose slot was beyond the end of the grid moves up to fill what is left.',
       refs: [B('B2.5.4 b (i)'), B('B2.5.4 b (ii)'), B('B2.5.4 b (iii)')],
     },
     {
       type: 'rule',
-      text: 'A driver with more than 15 cumulative unserved grid-place penalties in the previous twelve months starts behind every other classified driver. Unclassified drivers allowed to start are placed after all the classified ones.',
+      text: 'A driver with more than 15 cumulative grid-place penalties for the race starts behind every other classified driver. Unclassified drivers allowed to start are placed after all the classified ones.',
       refs: [B('B2.5.4 b (iv)'), B('B2.5.4 b (v)')],
     },
     {

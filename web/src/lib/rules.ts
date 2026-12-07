@@ -192,11 +192,11 @@ export interface GridEntry {
   id: string;
   /** Qualifying classification, 1 = pole. */
   qualifying: number;
-  /** Cumulative unserved grid-place penalties for this Race (B2.5.4 b). */
+  /** Cumulative grid-place penalties for this Race (B2.5.4 b). */
   penalty: number;
 }
 
-/** More than this many cumulative unserved penalties send a driver behind every classified car. */
+/** More than this many cumulative penalty places send a driver behind every classified car. */
 export const GRID_PENALTY_CAP = 15;
 
 /**

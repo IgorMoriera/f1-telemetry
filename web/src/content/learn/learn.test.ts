@@ -51,6 +51,27 @@ describe('learn: structure', () => {
     }
   });
 
+  it('only links to articles that exist', () => {
+    for (const a of ARTICLES) {
+      for (const b of blocksOf(a.slug)) {
+        if (b.type !== 'link' || !b.to.startsWith('/learn/')) continue;
+        const slug = b.to.slice('/learn/'.length);
+        expect(getArticle(slug), `${a.slug}: link to missing article "${slug}"`).toBeDefined();
+      }
+    }
+  });
+
+  it('finds an article by the topic it is about', () => {
+    const first = (q: string) => searchArticles(q)[0]?.slug;
+    expect(first('tyres')).toBe('tyres');
+    expect(first('halo')).toBe('driver-protection');
+    expect(first('false start')).toBe('race-start');
+    expect(first('pit speed limit')).toBe('pit-lane');
+    expect(first('curfew')).toBe('team-at-the-track');
+    expect(first('summer break')).toBe('factory-shutdown');
+    expect(first('2027')).toBe('changes-for-2027');
+  });
+
   it('leaves no placeholders', () => {
     for (const a of ARTICLES) expect(articleText(a), a.slug).not.toMatch(/\b(todo|tbd|lorem|xxx)\b/);
   });
