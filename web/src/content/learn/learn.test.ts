@@ -91,7 +91,8 @@ describe('learn: every rule has an official source', () => {
         }
         if (b.quote) expect(b.quote.split(/\s+/).length, `${a.slug}: quote too long`).toBeLessThanOrEqual(25);
       }
-      expect(rules, `${a.slug}: an article about rules needs rule blocks`).toBeGreaterThan(0);
+      // The data guides explain this site's charts, so they have no regulation to cite.
+      if (a.topic !== 'data') expect(rules, `${a.slug}: an article about rules needs rule blocks`).toBeGreaterThan(0);
     }
   });
 

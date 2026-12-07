@@ -77,25 +77,27 @@ export default function LearnArticle() {
           <span>{article.minutes} min read</span>
           <span>{article.level === 'beginner' ? 'Beginner friendly' : 'Some technical detail'}</span>
           <span>Describes the {article.edition}</span>
-          <span>Checked against the PDFs on {article.checked}</span>
+          <span>{docs.length > 0 ? 'Checked against the PDFs' : 'Checked'} on {article.checked}</span>
         </div>
         <Blocks blocks={article.blocks} />
 
-        <section aria-labelledby="sources-title" className="mt-10 rounded-xl border border-line bg-panel p-4">
-          <h2 id="sources-title" className="text-sm font-semibold">Official documents used in this article</h2>
-          <ul className="mt-2 space-y-1.5 text-sm">
-            {docs.map((d) => (
-              <li key={d.id}>
-                <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{d.title}</a>
-                <span className="text-muted"> · {d.edition}, published {d.published}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-muted">
-            The text above paraphrases the regulations in plain words and quotes only very short phrases. The FIA’s PDF is always the authoritative text, and
-            rules change between editions. If anything here disagrees with the PDF, the PDF wins.
-          </p>
-        </section>
+        {docs.length > 0 && (
+          <section aria-labelledby="sources-title" className="mt-10 rounded-xl border border-line bg-panel p-4">
+            <h2 id="sources-title" className="text-sm font-semibold">Official documents used in this article</h2>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {docs.map((d) => (
+                <li key={d.id}>
+                  <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{d.title}</a>
+                  <span className="text-muted"> · {d.edition}, published {d.published}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-muted">
+              The text above paraphrases the regulations in plain words and quotes only very short phrases. The FIA’s PDF is always the authoritative text, and
+              rules change between editions. If anything here disagrees with the PDF, the PDF wins.
+            </p>
+          </section>
+        )}
 
         {related.length > 0 && (
           <section aria-labelledby="related-title" className="mt-8">

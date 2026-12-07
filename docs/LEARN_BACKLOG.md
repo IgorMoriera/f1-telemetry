@@ -73,12 +73,18 @@ Regras editoriais (os testes em `web/src/content/learn/learn.test.ts` cobram):
 
 Estes não afirmam regras, por isso não precisam de fonte da FIA.
 
-- [ ] Como ler um traço de velocidade (acelerador, freio, marcha)
-- [ ] Tempos de volta, setores e o que é uma volta representativa
-- [ ] Pneus nos dados: stints e degradação
-- [ ] Comparando dois pilotos: o delta ao longo da volta
-- [ ] De onde vêm os dados e quais são as limitações
-- [ ] Glossário de Fórmula 1
+- [x] Como ler um traço de velocidade (acelerador, freio, marcha)
+- [x] Tempos de volta e o que é uma volta representativa
+- [x] Pneus nos dados: stints e degradação (no mesmo artigo de ritmo de corrida)
+- [x] Comparando dois pilotos: o delta ao longo da volta
+- [x] De onde vêm os dados e quais são as limitações
+- [x] Glossário de Fórmula 1 (já existe na página Learn)
+- [ ] Setores: o que as três parciais mostram
+- [ ] Classificação nos dados: a pista que melhora e o gap para a pole
+- [ ] Paradas nos boxes: tempo de pit lane, undercut e overcut
+- [ ] O Índice de Desempenho das Equipes: pesos, desvio padrão e limites
+- [ ] O rating Elo dos pilotos: como é calculado e o que não mede
+- [ ] Correlação entre grid e chegada: o que diz sobre cada circuito
 
 ## Diferenças entre regulamentos (precisa baixar mais PDFs da FIA)
 

@@ -39,6 +39,10 @@ import { weekendAndQualifying } from './articles/weekend-and-qualifying';
 import { weightAndSize } from './articles/weight-and-size';
 import { whoMakesTheRules } from './articles/who-makes-the-rules';
 import { whoRunsARace } from './articles/who-runs-a-race';
+import { comparingTwoDrivers } from './articles/comparing-two-drivers';
+import { dataLimits } from './articles/data-limits';
+import { racePaceAndStints } from './articles/race-pace-and-stints';
+import { readingASpeedTrace } from './articles/reading-a-speed-trace';
 import { walkBlocks, type Article, type Block, type Topic, type TopicId } from './types';
 
 export const TOPICS: Topic[] = [
@@ -48,6 +52,7 @@ export const TOPICS: Topic[] = [
   { id: 'stewards', title: 'Stewards and penalties', blurb: 'How incidents are judged, what every penalty means and how a result is challenged.' },
   { id: 'cars', title: 'The cars', blurb: 'Tyres, wings, power, fuel, brakes, electronics, protection and what the FIA checks.' },
   { id: 'teams', title: 'Teams, drivers and money', blurb: 'Drivers, staff limits, testing, the cost cap, engine supply and who makes the rules.' },
+  { id: 'data', title: 'Reading the data', blurb: 'Speed traces, driver comparisons, race pace and the limits of public data.' },
 ];
 
 // Listed in topic order: the hub shows them like this, and search ties keep this order.
@@ -92,10 +97,23 @@ export const ARTICLES: Article[] = [
   costCapBreaches,
   engineSupply,
   whoMakesTheRules,
+  readingASpeedTrace,
+  comparingTwoDrivers,
+  racePaceAndStints,
+  dataLimits,
 ];
 
 export const getArticle = (slug: string | undefined): Article | undefined => ARTICLES.find((a) => a.slug === slug);
 export const topicTitle = (id: TopicId): string => TOPICS.find((t) => t.id === id)?.title ?? id;
+
+/** True when the article embeds at least one animation. */
+export function isInteractive(article: Article): boolean {
+  let found = false;
+  walkBlocks(article.blocks, (b) => {
+    if (b.type === 'anim') found = true;
+  });
+  return found;
+}
 
 /** Headings of an article, used to build its table of contents. */
 export function headings(article: Article): { id: string; text: string }[] {

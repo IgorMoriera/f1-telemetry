@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Empty, PageHeader, Panel } from '../components/ui';
 import { GLOSSARY, GUIDE } from '../content/glossary';
-import { ARTICLES, TOPICS, searchArticles } from '../content/learn';
+import { ARTICLES, TOPICS, isInteractive, searchArticles } from '../content/learn';
 import type { TopicId } from '../content/learn/types';
 
 export default function Learn() {
@@ -55,7 +55,7 @@ export default function Learn() {
                 <span className="mt-3 flex flex-wrap gap-x-3 text-[11px] text-muted">
                   <span>{a.minutes} min</span>
                   <span>{a.level === 'beginner' ? 'Beginner friendly' : 'Some technical detail'}</span>
-                  <span>Interactive</span>
+                  {isInteractive(a) && <span>Interactive</span>}
                 </span>
               </Link>
             </li>
@@ -69,7 +69,7 @@ export default function Learn() {
           <li>Each article has a plain reading first and a collapsible “Technical detail” for people who want the exact mechanics.</li>
           <li>Figures that are not in an official document (an average lap time, a press report) are labelled “Not official”.</li>
           <li>The animations use the same code that the unit tests check against the regulation’s own examples.</li>
-          <li>The text describes the {ARTICLES[0]?.edition.split(' (')[0]}. Rules change between seasons, so check the edition date on each article.</li>
+          <li>The articles about rules describe the {ARTICLES[0]?.edition.split(' (')[0]}. Rules change between seasons, so check the edition date on each article.</li>
         </ul>
       </Panel>
 
