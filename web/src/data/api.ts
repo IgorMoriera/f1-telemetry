@@ -72,7 +72,31 @@ export interface FiaYear {
   events: { event: string; round: number | null; docs: FiaDoc[] }[];
 }
 
+export type RegKind = 'general' | 'sporting' | 'technical' | 'financial_teams' | 'financial_pu' | 'operational' | 'other';
+
+/** One published edition of an FIA regulation: a title and a link, the documents themselves stay on fia.com. */
+export interface RegEdition {
+  /** Season the regulation applies to; null for documents that name none (the financial regulations of 2021 and 2022). */
+  season: number | null;
+  kind: RegKind;
+  /** Letter A-F of the 2026 structure, null for the older documents. */
+  section: string | null;
+  /** True for the power-unit specific documents. */
+  pu: boolean;
+  issue: number | null;
+  /** Date the FIA published the edition (ISO). */
+  published: string | null;
+  /** Date written in the title; sometimes mistyped, so `published` is the one to show. */
+  edition_date: string | null;
+  title: string;
+  url: string;
+  /** Newest edition of its document (same season, kind and power-unit flag). */
+  latest: boolean;
+}
+export interface RegsIndex { generated_at: string; source: string; editions: RegEdition[] }
+
 export const getCurrent = () => fetchJson<Current>('hot/current.json');
+export const getRegs = () => fetchJson<RegsIndex>('regs/editions.json');
 export const getFia = (year: number) => fetchJson<FiaYear>(`fia/${year}.json`);
 export const getManifest = () => fetchJson<Manifest>('manifest.json');
 export const getTrack = (circuitId: string) => fetchJson<Track>(`tracks/${circuitId}.json`);

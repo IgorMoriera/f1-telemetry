@@ -65,7 +65,7 @@ jobs:
 
       - name: Pull the previous state
         if: env.READY == 'true'
-        run: f1lab pull "dim/*" "history/*" "sessions/*" "fia/*" "tracks/*" "hot/*" "dictionary.json"
+        run: f1lab pull "dim/*" "history/*" "sessions/*" "fia/*" "regs/*" "tracks/*" "hot/*" "dictionary.json"
 
       - name: Refresh dimensions and history (f1db)
         if: env.READY == 'true'
@@ -82,6 +82,13 @@ jobs:
         continue-on-error: true
         timeout-minutes: 30
         run: f1lab fia --years $YEARS --max-pdfs 40
+
+      # One request: the list of regulation editions (titles and links to fia.com, never the documents).
+      - name: FIA regulations index
+        if: env.READY == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: f1lab regs
 
       # Sessions and telemetry save their work as they go and are resumable, so a failure or a time-out here must not
       # throw away what was finished: the later steps still validate and publish it, and the next run continues.

@@ -13,6 +13,7 @@ const NAV: { to: string; label: string; icon: string }[] = [
   { to: '/races', label: 'Races', icon: '⚑' },
   { to: '/circuits', label: 'Circuits', icon: '◌' },
   { to: '/fia', label: 'FIA documents', icon: '❏' },
+  { to: '/rules', label: 'Rules Hub', icon: '§' },
   { to: '/history', label: 'History', icon: '⌛' },
   { to: '/query', label: 'SQL Lab', icon: '⌘' },
   { to: '/learn', label: 'Learn', icon: '?' },

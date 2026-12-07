@@ -251,4 +251,12 @@ export const CHARTS: Record<string, ChartDoc> = {
     caveats: 'Automatic reading can miss unusual wording, and a driver can be missing when the car number could not be matched. Treat counts as a guide and check the PDFs.',
     data: 'fia/*.json',
   },
+  reg_editions: {
+    title: 'Regulation editions per year',
+    how_to_read: 'Each bar is a calendar year and each colour a kind of document (sporting, technical, financial and so on). The height is the number of editions the FIA published that year.',
+    how_to_use: 'Hover a bar to see the count for each document. Click a name in the legend to hide it. Pick a season above to list the editions themselves, each with a link to the official PDF.',
+    method: 'Counted from the publication dates the FIA shows next to each PDF on its regulations page: one edition is one PDF. Documents without a date are left out.',
+    caveats: 'The count says how often a text was reissued, not how big the changes were: a one-word fix and a full rewrite are both one edition.',
+    data: 'regs/editions.json',
+  },
 };

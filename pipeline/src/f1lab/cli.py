@@ -87,6 +87,17 @@ def cmd_fia(args: argparse.Namespace) -> None:
         print(f"{year}: {len(doc['events'])} events, {docs_n} documents, {pens} penalties -> {path.name}")
 
 
+def cmd_regs(args: argparse.Namespace) -> None:
+    """Index every published edition of the FIA Formula 1 regulations (titles and links only)."""
+    from .sources import regs
+
+    config.ensure_dirs()
+    doc = regs.build()
+    path = regs.write(doc)
+    seasons = sorted({e["season"] for e in doc["editions"] if e["season"]})
+    print(f"{len(doc['editions'])} editions, seasons {seasons[0]}-{seasons[-1]} -> {path.name}")
+
+
 def cmd_tracks(args: argparse.Namespace) -> None:
     """Circuit outlines, sectors and corners from telemetry + MultiViewer."""
     from . import tracks
@@ -177,6 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     fp.add_argument("--refresh-days", type=int, default=21, help="events older than this are not requested again")
     fp.add_argument("--force", action="store_true", help="ignore the previous output")
     fp.set_defaults(func=cmd_fia)
+    sub.add_parser("regs", help="index of the FIA regulation editions (titles and links)").set_defaults(func=cmd_regs)
     hp = sub.add_parser("hot", help="hot/current.json for the home page")
     hp.add_argument("--year", type=int, default=None)
     hp.set_defaults(func=cmd_hot)

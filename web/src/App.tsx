@@ -11,6 +11,7 @@ const Teams = lazy(() => import('./pages/Teams'));
 const Races = lazy(() => import('./pages/Races'));
 const Circuits = lazy(() => import('./pages/Circuits'));
 const Fia = lazy(() => import('./pages/Fia'));
+const Rules = lazy(() => import('./pages/Rules'));
 const History = lazy(() => import('./pages/History'));
 const QueryLab = lazy(() => import('./pages/QueryLab'));
 const Learn = lazy(() => import('./pages/Learn'));
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="circuits" element={<Circuits />} />
           <Route path="circuits/:id" element={<Circuits />} />
           <Route path="fia" element={<Fia />} />
+          <Route path="rules" element={<Rules />} />
           <Route path="history" element={<History />} />
           <Route path="query" element={<QueryLab />} />
           <Route path="learn" element={<Learn />} />
