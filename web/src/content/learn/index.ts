@@ -5,36 +5,46 @@ import { driverProtection } from './articles/driver-protection';
 import { driversAndReserves } from './articles/drivers-and-reserves';
 import { engineParts } from './articles/engine-parts-and-grid-penalties';
 import { factoryShutdown } from './articles/factory-shutdown';
+import { finishAndPodium } from './articles/finish-and-podium';
 import { flagsAndSafetyCar } from './articles/flags-and-safety-car';
 import { overtakingAndActiveAero } from './articles/overtaking-and-active-aero';
+import { parcFermeBeforeRace } from './articles/parc-ferme-before-race';
 import { pitLane } from './articles/pit-lane';
 import { pointsAndChampionships } from './articles/points-and-championships';
 import { powerUnitAndEnergy } from './articles/power-unit-and-energy';
 import { raceDistance } from './articles/race-distance';
 import { raceStart } from './articles/race-start';
+import { redFlagsAndRestarts } from './articles/red-flags-and-restarts';
+import { safetyCarInDetail } from './articles/safety-car-in-detail';
+import { sprintWeekend } from './articles/sprint-weekend';
 import { stewardsAndPenalties } from './articles/stewards-and-penalties';
 import { teamAtTheTrack } from './articles/team-at-the-track';
+import { testing } from './articles/testing';
 import { tyres } from './articles/tyres';
 import { weekendAndQualifying } from './articles/weekend-and-qualifying';
 import { walkBlocks, type Article, type Block, type Topic, type TopicId } from './types';
 
 export const TOPICS: Topic[] = [
-  { id: 'races', title: 'How races work', blurb: 'Weekend format, qualifying, the start, distance, time limits and what changes next.' },
+  { id: 'races', title: 'How races work', blurb: 'Weekend and Sprint formats, the start, distance, the finish and what changes next.' },
   { id: 'points', title: 'Points and championships', blurb: 'How points are scored, how ties are broken and what a title is worth.' },
-  { id: 'rules', title: 'Rules on track', blurb: 'Flags, the Virtual Safety Car, the Safety Car and the pit lane.' },
+  { id: 'rules', title: 'Rules on track', blurb: 'Flags, the Safety Car, red flags and restarts, and the pit lane.' },
   { id: 'stewards', title: 'Stewards and penalties', blurb: 'How incidents are judged and what every penalty means.' },
-  { id: 'cars', title: 'The cars', blurb: 'Tyres, moving wings, hybrid power, protection and what the FIA measures.' },
-  { id: 'teams', title: 'Teams and drivers', blurb: 'Reserve drivers, staff limits, curfews and the summer break.' },
+  { id: 'cars', title: 'The cars', blurb: 'Tyres, moving wings, hybrid power, protection, parc fermé and what the FIA measures.' },
+  { id: 'teams', title: 'Teams and drivers', blurb: 'Reserve drivers, staff limits, curfews, testing and the summer break.' },
 ];
 
 // Listed in topic order: the hub shows them like this, and search ties keep this order.
 export const ARTICLES: Article[] = [
   raceDistance,
   weekendAndQualifying,
+  sprintWeekend,
   raceStart,
+  finishAndPodium,
   changesFor2027,
   pointsAndChampionships,
   flagsAndSafetyCar,
+  safetyCarInDetail,
+  redFlagsAndRestarts,
   pitLane,
   stewardsAndPenalties,
   tyres,
@@ -43,9 +53,11 @@ export const ARTICLES: Article[] = [
   engineParts,
   driverProtection,
   afterTheRace,
+  parcFermeBeforeRace,
   driversAndReserves,
   teamAtTheTrack,
   factoryShutdown,
+  testing,
 ];
 
 export const getArticle = (slug: string | undefined): Article | undefined => ARTICLES.find((a) => a.slug === slug);

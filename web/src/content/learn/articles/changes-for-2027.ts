@@ -19,7 +19,7 @@ export const changesFor2027: Article = {
       type: 'callout',
       tone: 'note',
       title: 'Approved is not the same as final',
-      text: 'This describes Issue 09 of the sporting regulations, dated 1 October 2026. A later issue can still change any of it before or during the season.',
+      text: 'This describes the appendix in Issue 09 of the 2026 sporting regulations, dated 1 October 2026. The FIA has since published a separate 2027 sporting regulation (19 October 2026), which this article has not been checked against.',
     },
 
     { type: 'h2', id: 'race-length', text: 'Shorter races' },
@@ -87,6 +87,11 @@ export const changesFor2027: Article = {
       type: 'rule',
       text: 'Earlier plans to lower the limit of 60 operational staff at an event are struck out in this issue.',
       refs: [next('B9.2.1'), B('B9.2.1')],
+    },
+    {
+      type: 'rule',
+      text: 'Pre-season testing in public becomes a single test of four consecutive days, held between 1 February and a week before the first event.',
+      refs: [next('B11.2.7 a')],
     },
 
     {
