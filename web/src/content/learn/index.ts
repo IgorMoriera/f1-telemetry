@@ -25,6 +25,7 @@ import { powerUnitAndEnergy } from './articles/power-unit-and-energy';
 import { protestsAndAppeals } from './articles/protests-and-appeals';
 import { raceDistance } from './articles/race-distance';
 import { raceStart } from './articles/race-start';
+import { rainAndHeat } from './articles/rain-and-heat';
 import { radioAndTelemetry } from './articles/radio-and-telemetry';
 import { redFlagsAndRestarts } from './articles/red-flags-and-restarts';
 import { safetyCarInDetail } from './articles/safety-car-in-detail';
@@ -37,12 +38,13 @@ import { tyres } from './articles/tyres';
 import { weekendAndQualifying } from './articles/weekend-and-qualifying';
 import { weightAndSize } from './articles/weight-and-size';
 import { whoMakesTheRules } from './articles/who-makes-the-rules';
+import { whoRunsARace } from './articles/who-runs-a-race';
 import { walkBlocks, type Article, type Block, type Topic, type TopicId } from './types';
 
 export const TOPICS: Topic[] = [
   { id: 'races', title: 'How races work', blurb: 'Weekend and Sprint formats, the start, distance, the finish and what changes next.' },
   { id: 'points', title: 'Points and championships', blurb: 'How points are scored, how ties are broken and what a title is worth.' },
-  { id: 'rules', title: 'Rules on track', blurb: 'Flags, the Safety Car, red flags and restarts, and the pit lane.' },
+  { id: 'rules', title: 'Rules on track', blurb: 'Flags, the Safety Car, red flags, wet and hot races, and the pit lane.' },
   { id: 'stewards', title: 'Stewards and penalties', blurb: 'How incidents are judged, what every penalty means and how a result is challenged.' },
   { id: 'cars', title: 'The cars', blurb: 'Tyres, wings, power, fuel, brakes, electronics, protection and what the FIA checks.' },
   { id: 'teams', title: 'Teams, drivers and money', blurb: 'Drivers, staff limits, testing, the cost cap, engine supply and who makes the rules.' },
@@ -60,9 +62,11 @@ export const ARTICLES: Article[] = [
   flagsAndSafetyCar,
   safetyCarInDetail,
   redFlagsAndRestarts,
+  rainAndHeat,
   pitLane,
   stewardsAndPenalties,
   protestsAndAppeals,
+  whoRunsARace,
   tyres,
   overtakingAndActiveAero,
   flexibleWings,

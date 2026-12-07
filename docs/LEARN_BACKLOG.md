@@ -29,13 +29,13 @@ Regras editoriais (os testes em `web/src/content/learn/learn.test.ts` cobram):
 - [x] Pit lane: limite, paradas e liberação insegura
 - [x] Bandeira vermelha e relargada (B5.14, B5.15)
 - [x] Safety Car em detalhe: retardatários e relargada (B5.13)
-- [ ] Chuva e baixa aderência (B1.5, definições)
+- [x] Chuva e baixa aderência (B1.5, definições)
 
 ## Comissários e punições
 
 - [x] Comissários, punições e pontos na superlicença
 - [x] Protestos, recursos e direito de revisão (ISC e Seção A)
-- [ ] Quem é quem numa corrida: diretor de prova, comissários, delegados (A, B1.2)
+- [x] Quem é quem numa corrida: diretor de prova, comissários, delegados (A, B1.2)
 
 ## Os carros
 
@@ -46,7 +46,7 @@ Regras editoriais (os testes em `web/src/content/learn/learn.test.ts` cobram):
 - [x] Peças de motor e punições no grid
 - [x] O que protege o piloto
 - [x] Peso e dimensões do carro (C2, C4)
-- [ ] Auxílios ao piloto que são proibidos (C8, C9, C11)
+- [x] Auxílios ao piloto que são proibidos (C8, C9, C11)
 - [x] Rádio, telemetria e a central eletrônica padrão (C8)
 - [x] Câmbio e transmissão (C9)
 - [x] Freios (C11)
