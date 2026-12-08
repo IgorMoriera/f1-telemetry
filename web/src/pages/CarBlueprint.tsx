@@ -139,7 +139,7 @@ export default function CarBlueprint() {
                     <button type="button" onClick={() => setPicked(t.id)} aria-pressed={t.id === selected.id}
                       className={`flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left ${t.id === selected.id ? 'bg-panel2' : 'border-transparent hover:bg-panel2'}`}
                       style={t.id === selected.id ? { borderColor: CATEGORIES[t.category].color } : undefined}>
-                      <span className="num grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[11px]"
+                      <span className="num grid h-5 w-5 shrink-0 place-items-center rounded-full border bg-black text-[11px]"
                         style={{ borderColor: CATEGORIES[t.category].color, color: CATEGORIES[t.category].color }}>{i + 1}</span>
                       {t.name}
                     </button>
@@ -174,7 +174,10 @@ function Detail({ topic, years }: { topic: Topic; years: Season[] }) {
   const notes = years.map((y) => ({ y, note: eraAt(topic, y).note })).filter((n, i, all) => n.note && all.findIndex((m) => m.note === n.note) === i);
   return (
     <section className="rounded-xl border bg-panel p-4 text-sm" style={{ borderColor: color }} aria-live="polite">
-      <h2 className="font-semibold" style={{ color }}>{topic.name}</h2>
+      {/* The category shows as a dot: its bright colour is unreadable as text on the light theme. */}
+      <h2 className="flex items-center gap-2 font-semibold">
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />{topic.name}
+      </h2>
       <dl className={`my-2 grid gap-2 ${years.length > 1 ? 'grid-cols-2' : ''}`}>
         {years.map((y) => (
           <div key={y} className="rounded-md border border-line px-2 py-1.5">
