@@ -48,7 +48,7 @@ export const readingASpeedTrace: Article = {
     { type: 'h2', id: 'channels', text: 'The other channels' },
     {
       type: 'p',
-      text: 'Throttle runs from 0 to 100 %. A dip or a ragged climb on the way out of a corner usually means the driver is managing grip. The brake is only on or off in this data, so it shows when the pedal was used but not how hard. Gear steps down through a braking zone and up again on the exit.',
+      text: 'Throttle runs from 0 to 100 %. A dip or a ragged climb on the way out of a corner usually means the driver is managing grip. The brake is only on or off in this data, so it shows when the pedal was used but not how hard. Gear steps down through a braking zone and up again on the exit; the Analysis page shows gear and rpm in Expert mode.',
     },
     { type: 'link', to: '/analysis', text: 'Try it on a real qualifying lap in Analysis' },
     {

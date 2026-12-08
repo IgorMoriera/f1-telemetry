@@ -31,11 +31,11 @@ export const CHARTS: Record<string, ChartDoc> = {
     data: 'sessions/laps',
   },
   speed_trace: {
-    title: 'Speed, throttle, brake and gear vs distance',
+    title: 'Speed, throttle and brake vs distance',
     how_to_read:
       'Each line is one lap. The x-axis is distance from the start line, so two laps are compared at the same point of the track. Dips in speed are corners; the bottom of a dip is the minimum speed. Where one line is higher than another, that driver is faster at that point.',
     how_to_use:
-      'Move the mouse to move one shared cursor across all charts and the track map. Drag on a chart to zoom into one corner; double-click to reset. Add another driver or lap from the lap-time chart; the first selected lap is the reference for the delta.',
+      'Move the mouse to move one shared cursor across all charts and the track map. Drag on a chart to zoom into one corner; double-click to reset. Add another driver or lap from the lap-time chart; the first selected lap is the reference for the delta. Switch the page to Expert to add gear and rpm.',
     method:
       'Speed, throttle, brake, gear and rpm come from the car data stream (about 3.7 samples per second). Distance is the integral of speed over time, scaled so every lap of the session has the same reference length, then resampled every 10 m.',
     caveats: 'At 300 km/h two samples are about 22 m apart: the 10 m grid is smooth interpolation, not extra resolution. Differences under about 0.05 s are inside the measurement error.',
