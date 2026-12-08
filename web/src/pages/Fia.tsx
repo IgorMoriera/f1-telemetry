@@ -12,6 +12,9 @@ import { useDims } from '../data/dims';
 import { driverIdByCode } from '../lib/drivers';
 import { dateLong } from '../lib/format';
 
+/** "2 time penalties", "5 reprimands". */
+const plural = (word: string, n: number) => (n === 1 ? word : word.endsWith('y') ? `${word.slice(0, -1)}ies` : `${word}s`);
+
 export default function Fia() {
   const dims = useDims();
   const [params, setParams] = useSearchParams();
@@ -113,7 +116,7 @@ function Summary({ data }: { data: FiaYear }) {
         </dl>
         {byKind.length > 0 && (
           <p className="mt-3 text-sm text-muted">
-            {byKind.map(([k, n]) => `${n} ${PENALTY_LABEL[k] ?? k}${n > 1 ? 's' : ''}`).join(' · ')}
+            {byKind.map(([k, n]) => `${n} ${plural(PENALTY_LABEL[k] ?? k, n)}`).join(' · ')}
           </p>
         )}
         <p className="mt-3 text-xs text-muted">Index updated {dateLong(data.generated_at)}. Penalties are extracted from decisions the pipeline has already read: a weekend still being processed can show fewer.</p>
