@@ -1,6 +1,6 @@
 ﻿// Teams: a season scorecard. Every metric is standardised across the teams of the season (z-score) and combined
 // into a weighted Team Performance Index. All weights are sliders; nothing is hidden in the maths.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChartCard } from '../components/ChartCard';
 import { chartTheme, EChart } from '../components/EChart';
@@ -96,11 +96,16 @@ export default function Teams() {
       {data && data.length === 0 && <Empty>No race results for {year}.</Empty>}
       {data && data.length > 0 && (
         <div className="space-y-4">
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-            <Scorecard scored={scored} />
-            <Weights weights={weights} onChange={setWeights} available={new Set(METRICS.filter((m) => scored.some((s) => s.z[m.key] != null)).map((m) => m.key))} />
+          {/* The table has the full width. The weights sit above it on a wide screen, where both fit in view, and below it on a phone. */}
+          <div className="flex flex-col gap-4">
+            <div className="order-2 min-w-0 xl:order-1">
+              <Weights weights={weights} onChange={setWeights} available={new Set(METRICS.filter((m) => scored.some((s) => s.z[m.key] != null)).map((m) => m.key))} />
+            </div>
+            <div className="order-1 min-w-0 xl:order-2">
+              <Scorecard scored={scored} />
+            </div>
           </div>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <TpiChart scored={scored} />
             <Radar scored={scored} />
           </div>
@@ -129,29 +134,32 @@ function Scorecard({ scored }: { scored: Scored[] }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-xs text-muted">
-            <tr className="text-left">
-              <th className="w-8 py-1.5">#</th>
-              <th>Team</th>
-              <th className="num text-right">TPI</th>
+            <tr className="align-bottom">
+              <th className="w-8 py-2 pr-2 text-left">#</th>
+              <th className="px-2 py-2 text-left">Team</th>
+              <th className="num px-2 py-2 text-right sm:px-3">TPI</th>
               {METRICS.map((m) => (
-                <th key={m.key} className="num text-right" title={`${m.help}`}>{m.label}<div className="font-normal opacity-70">{m.unit}</div></th>
+                <th key={m.key} className="num min-w-24 px-2 py-2 text-right leading-tight sm:px-3" title={m.help}>
+                  {m.label}
+                  <div className="mt-0.5 text-[11px] font-normal opacity-70">{m.unit}</div>
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {scored.map((s, i) => (
               <tr key={s.team_id} className="border-t border-line">
-                <td className="num py-1.5 text-muted">{i + 1}</td>
-                <td>
-                  <span className="flex items-center gap-2">
-                    <span className="h-5 w-1 rounded" style={{ background: teamColor(dims, s.team_id) }} />
-                    <TeamLogo teamId={s.team_id} size={18} />
+                <td className="num py-2 pr-2 text-muted">{i + 1}</td>
+                <td className="px-2">
+                  <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span className="h-5 w-1 shrink-0 rounded" style={{ background: teamColor(dims, s.team_id) }} />
+                    <TeamLogo teamId={s.team_id} size={20} />
                     <span className="font-medium">{teamName(dims, s.team_id)}</span>
                   </span>
                 </td>
-                <td className="num text-right font-semibold" style={{ background: tint(s.tpi) }}>{s.tpi == null ? '–' : (s.tpi >= 0 ? '+' : '−') + Math.abs(s.tpi).toFixed(2)}</td>
+                <td className="num px-2 text-right font-semibold sm:px-3" style={{ background: tint(s.tpi) }}>{s.tpi == null ? '–' : (s.tpi >= 0 ? '+' : '−') + Math.abs(s.tpi).toFixed(2)}</td>
                 {METRICS.map((m) => (
-                  <td key={m.key} className="num text-right" style={{ background: tint(s.z[m.key]) }}>{fmt(s.raw[m.key], m.digits)}</td>
+                  <td key={m.key} className="num px-2 text-right sm:px-3" style={{ background: tint(s.z[m.key]) }}>{fmt(s.raw[m.key], m.digits)}</td>
                 ))}
               </tr>
             ))}
@@ -165,21 +173,21 @@ function Scorecard({ scored }: { scored: Scored[] }) {
 
 function Weights({ weights, onChange, available }: { weights: Record<string, number>; onChange: (w: Record<string, number>) => void; available: Set<string> }) {
   return (
-    <Panel title="Weights" right={<button type="button" className="text-xs text-accent hover:underline" onClick={() => onChange(Object.fromEntries(METRICS.map((m) => [m.key, m.weight])))}>Reset</button>}>
-      <div className="space-y-3">
+    <Panel title="Weights: what matters to you" right={<button type="button" className="text-xs text-accent hover:underline" onClick={() => onChange(Object.fromEntries(METRICS.map((m) => [m.key, m.weight])))}>Reset</button>}>
+      <div className="grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         {METRICS.map((m) => (
-          <label key={m.key} className={`block text-xs ${available.has(m.key) ? '' : 'opacity-40'}`}>
-            <span className="flex justify-between"><span>{m.label}</span><span className="num text-muted">{weights[m.key]}</span></span>
+          <label key={m.key} className={`block min-w-0 text-xs ${available.has(m.key) ? '' : 'opacity-40'}`}>
+            <span className="flex justify-between gap-2"><span>{m.label}</span><span className="num font-semibold">{weights[m.key]}</span></span>
             <input
               type="range" min={0} max={5} step={1} value={weights[m.key]} disabled={!available.has(m.key)}
               onChange={(e) => onChange({ ...weights, [m.key]: Number(e.target.value) })}
-              className="w-full accent-[var(--accent)]" aria-label={`Weight of ${m.label}`}
+              className="slider mt-1" style={{ '--fill': `${(weights[m.key] / 5) * 100}%` } as CSSProperties} aria-label={`Weight of ${m.label}`}
             />
             {!available.has(m.key) && <span className="text-muted">Not available for this season</span>}
           </label>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted">The index is the weighted average of the standardised metrics. Weights are saved in the page link so you can share your view.</p>
+      <p className="mt-3 text-xs text-muted">From 0 (ignored) to 5. The index is the weighted average of the standardised metrics, and the weights are saved in the page link so you can share your view.</p>
     </Panel>
   );
 }

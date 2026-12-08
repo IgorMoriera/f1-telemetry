@@ -3,7 +3,12 @@ import { useState } from 'react';
 import { teamColor, useDims } from '../data/dims';
 import { textOn } from '../lib/colors';
 
-const BASE = import.meta.env.BASE_URL;
+// Logo files found at build time, keyed by team id: adding a file is all it takes (see docs/logos.md).
+const LOGOS: Record<string, string> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('../assets/logos/teams/*.{svg,png,webp}', { eager: true, query: '?url', import: 'default' }),
+  ).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.')), url]),
+);
 
 /** Country flag from flag-icons (MIT). `iso2` is lower-case ISO 3166-1 alpha-2. */
 export function Flag({ iso2, className = '' }: { iso2: string | null | undefined; className?: string }) {
@@ -11,34 +16,34 @@ export function Flag({ iso2, className = '' }: { iso2: string | null | undefined
   return <span className={`fi fi-${iso2.toLowerCase()} ${className}`} title={iso2.toUpperCase()} style={{ borderRadius: 2 }} />;
 }
 
-/** Team logo. Logo files are optional: when one is missing the badge shows a coloured square with the initials. */
+/** Team logo. A team with no logo file gets a coloured square with its initials. */
 export function TeamLogo({ teamId, size = 22, className = '' }: { teamId: string | null | undefined; size?: number; className?: string }) {
   const dims = useDims();
-  const [failed, setFailed] = useState(false);
   if (!teamId) return null;
-  const lineage = dims.teams[teamId]?.l ?? teamId;
-  const color = teamColor(dims, teamId);
   const name = dims.teams[teamId]?.n ?? teamId;
-  if (!failed) {
+  // By team id only: a past team must not wear the logo of its successor.
+  const logo = LOGOS[teamId];
+  if (logo) {
+    // A white tile keeps dark artwork visible on the dark theme.
     return (
       <img
-        src={`${BASE}logos/teams/${lineage}.svg`}
+        src={logo}
         alt={name}
         title={name}
         width={size}
         height={size}
         loading="lazy"
-        className={`inline-block object-contain ${className}`}
-        style={{ width: size, height: size }}
-        onError={() => setFailed(true)}
+        className={`inline-block shrink-0 rounded bg-white object-contain ${className}`}
+        style={{ width: size, height: size, padding: Math.max(1, Math.round(size * 0.08)) }}
       />
     );
   }
+  const color = teamColor(dims, teamId);
   const initials = name.split(/[\s-]+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
   return (
     <span
       title={name}
-      className={`inline-flex items-center justify-center rounded font-bold ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded font-bold ${className}`}
       style={{ width: size, height: size, background: color, color: textOn(color), fontSize: Math.max(8, size * 0.38) }}
     >
       {initials}

@@ -65,7 +65,7 @@ function FormatView() {
         <Segmented<'standard' | 'sprint'> value={kind} onChange={(k) => { setKind(k); tl.reset(); }} label="Weekend" options={[{ value: 'standard', label: 'Standard' }, { value: 'sprint', label: 'Sprint' }]} />
         <Controls tl={tl} labels={sessions.map((s) => s.name)} />
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {([1, 2, 3] as const).map((d) => (
           <div key={d} className="rounded-lg border border-line p-2">
             <div className="mb-2 text-xs font-semibold text-muted">Day {d} on track</div>
@@ -157,7 +157,7 @@ function GridView() {
           </button>
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_1fr]">
         <div>
           <div className="mb-1 text-xs font-semibold text-muted">Qualifying order and penalty places</div>
           <ul className="space-y-1">

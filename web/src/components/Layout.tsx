@@ -66,7 +66,7 @@ export function Layout() {
               Data updated {ago(cur.data.last_update)}
             </div>
           )}
-          <div className="flex gap-1">
+          <div className={`flex gap-1 ${collapsed ? 'flex-col' : ''}`}>
             <button type="button" onClick={() => setLight(!light)} className="flex-1 rounded-md border border-line px-2 py-1.5 hover:text-fg" aria-label="Toggle light and dark theme">
               {light ? '☾' : '☀'} {!collapsed && (light ? 'Dark' : 'Light')}
             </button>

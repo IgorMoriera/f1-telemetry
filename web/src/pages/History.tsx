@@ -60,7 +60,7 @@ export default function History() {
         })}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Leaders from={from} to={to} />
         <PoleWin from={from} to={to} />
         <GridWin from={from} to={to} />
@@ -398,7 +398,7 @@ function Elo(e: Era) {
   }, [top, dims]);
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <ChartCard id="h_elo" footer={<span>Computed in your browser from <Link className="text-accent hover:underline" to={sqlLabLink(eloSql)}>this query</Link>.</span>}>
         {loading ? <Spinner label="Rating every race since 1950…" /> : error ? <ErrorBox error={error} /> : option ? <EChart option={option} height={380} /> : <Empty>Not enough races in this era.</Empty>}
       </ChartCard>

@@ -151,8 +151,8 @@ are marked `unclear` when the wording is unusual; the link to the official PDF i
 
 ## Team logos
 
-Logo files are optional: a missing file shows a coloured badge with the team's initials. Put `<lineage>.svg` files in
-`web/public/logos/teams/` — see [`docs/logos.md`](docs/logos.md) for the names and the trademark notes.
+Logo files are optional: a missing file shows a coloured badge with the team's initials. Put `<team id>.svg` files in
+`web/src/assets/logos/teams/` — see [`docs/logos.md`](docs/logos.md) for the names, sources and trademark notes.
 
 ## Roadmap
 

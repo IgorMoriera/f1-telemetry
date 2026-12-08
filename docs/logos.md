@@ -1,39 +1,49 @@
 # Team logos
 
-The site shows a team logo next to team names when a file exists, and a coloured badge with the team's initials when it
-does not (`web/src/components/badges.tsx`). Nothing breaks without logos, so they can be added at any time.
+The site shows a team's logo next to its name when a file exists, and a coloured badge with the team's initials when it
+does not (`web/src/components/badges.tsx`). Nothing breaks without logos.
 
-## How to add them
+## How to add one
 
-1. Save each logo as an **SVG** named after the team *lineage id* (the stable id that follows a team through renames, e.g.
-   Toro Rosso → AlphaTauri → RB → Racing Bulls is one lineage).
-2. Put the files in `web/public/logos/teams/`, for example `web/public/logos/teams/ferrari.svg`.
+1. Save the logo as **SVG** (or PNG / WebP) named after the **team id**, for example `ferrari.svg`.
+2. Put it in `web/src/assets/logos/teams/`.
 3. Commit; the site deploys by itself.
 
-Square or near-square artwork looks best (the logo is drawn in a 22–32 px box). A single colour or the official colours
-both work on the dark and the light theme; avoid black-only logos, which disappear on the dark theme.
+Each id has its own file: a past team keeps its own logo and never borrows the one of its successor. Logos are drawn in
+a small square on a white tile, so square or near-square artwork reads best and dark logos stay visible.
 
-## File names for the 2026 grid
+## Files and where they can be found
 
-| Team | File |
-|---|---|
-| Mercedes | `mercedes.svg` |
-| Ferrari | `ferrari.svg` |
-| Red Bull | `red-bull.svg` |
-| McLaren | `mclaren.svg` |
-| Racing Bulls | `racing-bulls.svg` |
-| Alpine | `alpine.svg` |
-| Haas | `haas.svg` |
-| Audi | `audi.svg` |
-| Williams | `williams.svg` |
-| Aston Martin | `aston-martin.svg` |
-| Cadillac | `cadillac.svg` |
+The "free" files are marked public domain on Wikimedia Commons (simple shapes and lettering). The others exist only on
+English Wikipedia as **non-free** images: their owners keep the copyright, and Wikipedia's right to show them does not
+extend to this site. A team's own press kit is the better source for those.
 
-Historical teams use the same rule: the lineage id is column `lineage_id` of `dim/teams` (also `l` in `hot/dims.json`).
+| File name | Seasons | Source page (file name there) | Where | Licence shown |
+|---|---|---|---|---|
+| `mercedes` | 2018– | Mercedes-AMG Petronas F1 Team logo (2026).svg | Commons | public domain |
+| `ferrari` | 2018– | Scuderia Ferrari HP logo 24.svg | English Wikipedia | non-free |
+| `red-bull` | 2018– | Red Bull Racing Logo 2026.svg | English Wikipedia | non-free |
+| `mclaren` | 2018– | McLaren Speedmark.svg | Commons | public domain |
+| `racing-bulls`, `rb` | 2024– | VCARB F1 logo.svg | English Wikipedia | non-free |
+| `alpine` | 2021– | Alpine F1 Team Logo.svg | Commons | public domain |
+| `haas` | 2018– | TGR Haas F1 Team Logo (2026).svg | Commons | public domain |
+| `audi` | 2026– | Audif1.com logo17 (cropped).svg | Commons | public domain |
+| `williams` | 2018– | Atlassian Williams F1 Team logo.svg | Commons | public domain |
+| `aston-martin` | 2021– | Aston Martin Aramco 2024 logo.png | English Wikipedia | non-free |
+| `cadillac` | 2026– | Cadillac Formula 1 Team Logo (2025).svg | English Wikipedia | non-free |
+| `toro-rosso` | 2018–2019 | Scuderia Toro Rosso logo.svg | English Wikipedia | non-free |
+| `alphatauri` | 2020–2023 | Scuderia Alpha-Tauri.svg | English Wikipedia | non-free |
+| `force-india` | 2018 | Force India.svg | English Wikipedia | non-free |
+| `racing-point` | 2019–2020 | BWT Racing Point Logo.svg | Commons | public domain |
+| `renault` | 2018–2020 | Renault F1 Team logo 2019.svg | English Wikipedia | non-free |
+| `alfa-romeo` | 2019–2023 | Alfa Romeo F1 Team Stake Logo.svg | Commons | public domain |
+| `sauber` | 2018 | Sauber F1 Team logo.svg | Commons | public domain |
+| `kick-sauber` | 2024–2025 | 2023 Stake F1 Team Kick Sauber logo.png | Commons | public domain |
+
+Teams from before 2018 show the initials badge.
 
 ## Notes
 
-* Team logos are trademarks of their owners. They are used only to identify the team, never to suggest endorsement.
-  The project is not affiliated with any team, Formula 1 or the FIA.
-* Prefer files the team publishes for press or fan use, and keep a note of where each one came from next to the file.
+* Team logos are trademarks of their owners, whatever their copyright status. They are used only to identify the team,
+  never to suggest endorsement. The project is not affiliated with any team, Formula 1 or the FIA.
 * Driver portraits are different: they are loaded from the address OpenF1 publishes, not stored in this repository.

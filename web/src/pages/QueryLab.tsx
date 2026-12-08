@@ -58,7 +58,7 @@ export default function QueryLab() {
   return (
     <>
       <PageHeader title="SQL Lab" subtitle="Run SQL over the published Parquet files, right in your browser. Nothing is sent to a server except the file reads." />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           <Panel title="Query" right={<span className="text-xs text-muted">Ctrl+Enter to run</span>}>
             <textarea value={sql} onChange={(e) => setSql(e.target.value)} spellCheck={false} rows={9}
@@ -107,7 +107,7 @@ export default function QueryLab() {
             </ul>
             <p className="mt-3 text-xs text-muted">
               Session tables (laps, stints, pit, weather, telemetry) are separate files per year or session: read them with{' '}
-              <code className="text-fg">read_parquet('https://…/sessions/laps/2026.parquet')</code>. See the Data page for every file.
+              <code className="break-all text-fg">read_parquet('https://…/sessions/laps/2026.parquet')</code>. See the Data page for every file.
               {manifest.data && ` Dataset schema ${manifest.data.schema_version}.`}
             </p>
           </Panel>

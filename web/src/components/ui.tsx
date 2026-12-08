@@ -40,7 +40,7 @@ export function Panel({ title, children, className = '', right }: { title?: stri
   return (
     <section className={`rounded-xl border border-line bg-panel ${className}`}>
       {(title || right) && (
-        <header className="flex items-center justify-between border-b border-line px-4 py-2.5">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
           <h2 className="text-sm font-semibold">{title}</h2>
           {right}
         </header>

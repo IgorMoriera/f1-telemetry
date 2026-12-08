@@ -84,7 +84,7 @@ function Overview({ data }: { data: RegsIndex }) {
     })),
   }));
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <Panel title="At a glance">
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div><dt className="text-muted">Editions listed</dt><dd className="num text-xl font-semibold">{stats.total}</dd></div>
@@ -121,7 +121,7 @@ function Season({ data, season }: { data: RegsIndex; season: number | null }) {
   const groups = useMemo(() => groupDocs(data.editions, season), [data, season]);
   if (!groups.length) return <Empty>No editions are listed for this selection.</Empty>;
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {groups.map((g) => (
         <Panel key={g.key} title={groupTitle(g)} right={<span className="text-xs text-muted">{g.editions.length} edition{g.editions.length > 1 ? 's' : ''}</span>}>
           <p className="mb-2 text-xs text-muted">{KIND_BLURB[g.kind]}</p>

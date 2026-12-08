@@ -30,7 +30,7 @@ function Checks() {
   const [plank, setPlank] = useState(9.4);
   const [fuel, setFuel] = useState(2950);
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div className="space-y-3">
         <Slider label="Plank (skid) thickness at the edge of a hole" value={plank} min={7.4} max={10.4} step={0.1} onChange={setPlank} format={(v) => `${v.toFixed(1)} mm`} />
         <Verdict ok={plank >= PLANK_MIN} pass="New planks are 10 mm ± 0.2 mm; wear is accepted down to 8 mm (C3.6.1 d)." fail="Thinner than the 8 mm that wear may take it to: the plank is out of compliance (C3.6.1 d)." />

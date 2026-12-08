@@ -66,7 +66,7 @@ export default function LearnArticle() {
   const related = article.related.map((s) => ARTICLES.find((a) => a.slug === s)).filter((a) => a !== undefined);
 
   return (
-    <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+    <article className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <div className="min-w-0 max-w-3xl">
         <nav aria-label="Breadcrumb" className="mb-2 text-xs text-muted">
           <Link to="/learn" className="hover:text-fg">Learn</Link> <span aria-hidden>/</span> {topicTitle(article.topic)}
@@ -102,7 +102,7 @@ export default function LearnArticle() {
         {related.length > 0 && (
           <section aria-labelledby="related-title" className="mt-8">
             <h2 id="related-title" className="text-sm font-semibold">Keep reading</h2>
-            <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {related.map((r) => (
                 <li key={r.slug}>
                   <Link to={`/learn/${r.slug}`} className="block rounded-xl border border-line bg-panel p-3 hover:border-accent">

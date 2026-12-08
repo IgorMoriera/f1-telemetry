@@ -29,7 +29,7 @@ export default function DataPage() {
     <>
       <PageHeader title="Data" subtitle="Everything on this site is computed from these open Parquet files. Download them, query them with DuckDB, pandas or R."
         right={<a className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white" href={HF_DATASET_URL}>Open on Hugging Face ↗</a>} />
-      <div className="mb-4 grid gap-4 md:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-4">
         {[['Files', String(Object.keys(m.files).length)], ['Total size', bytes(total)], ['Schema version', m.schema_version], ['Updated', ago(m.generated_at)]].map(([k, v]) => (
           <Panel key={k}><div className="text-xs text-muted">{k}</div><div className="num mt-1 text-lg font-semibold">{v}</div></Panel>
         ))}

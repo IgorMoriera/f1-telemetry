@@ -37,7 +37,7 @@ function Menu() {
   const [open, setOpen] = useState('a');
   const item = MENU.find((m) => m.key === open)!;
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.1fr]">
       <ul className="grid grid-cols-2 gap-1.5" aria-label="Penalties the stewards may impose in a race">
         {MENU.map((m) => (
           <li key={m.key}>

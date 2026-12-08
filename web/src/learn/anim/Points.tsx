@@ -45,7 +45,7 @@ function RaceView() {
   const column = racePointsColumn(laps, RACE_LAPS, clean);
   const pts = racePoints(position, column);
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.2fr]">
       <div className="space-y-4">
         <Slider label={`Laps completed by the leader (race is ${RACE_LAPS} laps)`} value={laps} min={0} max={RACE_LAPS} onChange={setLaps} format={(v) => `${v} laps · ${Math.round((v / RACE_LAPS) * 100)} %`} />
         <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted">
@@ -120,7 +120,7 @@ function SprintView() {
   const [laps, setLaps] = useState(17);
   const scores = sprintScores(laps, SPRINT_LAPS);
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.2fr]">
       <div className="space-y-4">
         <Slider label={`Laps completed by the leader (sprint is ${SPRINT_LAPS} laps)`} value={laps} min={0} max={SPRINT_LAPS} onChange={setLaps} format={(v) => `${v} laps · ${Math.round((v / SPRINT_LAPS) * 100)} %`} />
         <div className="rounded-lg border border-line bg-panel2 p-3 text-sm" role="status" aria-live="polite">

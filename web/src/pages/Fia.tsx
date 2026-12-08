@@ -106,7 +106,7 @@ function Summary({ data }: { data: FiaYear }) {
     series: [{ type: 'bar', data: rows.map(([, n]) => n), itemStyle: { color: '#f5a524' }, label: { show: true, position: 'right', color: th.fg } }],
   }));
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <Panel title="Season at a glance">
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <div><dt className="text-muted">Race weekends</dt><dd className="num text-xl font-semibold">{data.events.filter((e) => e.round != null).length}</dd></div>

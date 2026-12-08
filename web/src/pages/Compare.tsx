@@ -195,7 +195,7 @@ function Result({ rows, a, b, dims, text }: { rows: Row[]; a: string; b: string;
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {cards.map(({ title, s }) => {
           const w = wilson(s.a, s.n);
           return (
@@ -229,7 +229,7 @@ function Result({ rows, a, b, dims, text }: { rows: Row[]; a: string; b: string;
         </Panel>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <ChartCard id="h2h" footer={<Link className="text-accent hover:underline" to={sqlLabLink(text)}>Open this query in the SQL Lab</Link>}>
           <EChart option={barOption} height={220} />
         </ChartCard>

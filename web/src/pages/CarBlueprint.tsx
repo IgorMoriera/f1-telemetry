@@ -112,7 +112,7 @@ export default function CarBlueprint() {
         </span>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <div className="overflow-x-auto rounded-xl border border-line bg-black">
             <CarDrawing shape={shape} ghost={overlay && compare ? SHAPES[compare] : undefined} tint={tint} selected={selected.part}
@@ -237,7 +237,7 @@ function Next() {
   return (
     <div id="next-rules">
       <Panel title="What comes next">
-        <div className="grid gap-4 text-sm md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
           <div>
             <h3 className="font-semibold">2028, already approved</h3>
             <p className="mt-1">

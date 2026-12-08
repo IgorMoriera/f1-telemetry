@@ -78,3 +78,49 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Range inputs drawn by the site, so the thumb is visible in every browser and theme. In a layer, below utilities. */
+@layer components {
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider:disabled {
+    cursor: default;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border: 2px solid var(--fg);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .slider::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+  }
+  .slider::-moz-range-progress {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  .slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--fg);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+}

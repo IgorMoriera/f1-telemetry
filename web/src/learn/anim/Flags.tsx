@@ -207,7 +207,7 @@ function ScenarioPlayer({ id }: { id: string }) {
   return (
     <>
       <div className="mb-3"><Controls tl={tl} labels={sc.steps.map((s) => s.title)} /></div>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <div className="rounded-lg border border-line bg-panel2 p-2">
           <Track step={step} reduced={tl.reduced} />
           <p className="px-2 pb-1 text-[11px] text-muted">Schematic, not to scale. Numbered dots are cars; the white ring marks lapped cars.</p>

@@ -16,7 +16,7 @@ export default function About() {
   return (
     <>
       <PageHeader title="About" subtitle="An open, non-commercial project that turns public Formula 1 data into engineering-style analysis." />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="What this is">
           <p className="text-sm leading-relaxed text-muted">
             Every chart is computed from open Parquet files in a public dataset. Your browser reads only the columns it needs, runs the

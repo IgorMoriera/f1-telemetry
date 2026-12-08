@@ -175,7 +175,7 @@ function Hub({ race }: { race: RaceInfo }) {
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
           <Classification race={race} session="R" title="Race classification" />
           {race.has_sprint && <Classification race={race} session="S" title="Sprint classification" />}

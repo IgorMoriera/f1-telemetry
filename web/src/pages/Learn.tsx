@@ -45,7 +45,7 @@ export default function Learn() {
       {shown.length === 0 ? (
         <Empty>No article matches “{query}”{topic !== 'all' ? ' in this topic' : ''}. Try a shorter word.</Empty>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((a) => (
             <li key={a.slug}>
               <Link to={`/learn/${a.slug}`} className="flex h-full flex-col rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent">
@@ -74,7 +74,7 @@ export default function Learn() {
       </Panel>
 
       <Panel title="How to compare two laps in five steps" className="mt-4">
-        <ol className="grid gap-3 md:grid-cols-2">
+        <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {GUIDE.map((g) => (
             <li key={g.title} className="rounded-lg border border-line p-3">
               <div className="text-sm font-semibold">{g.title}</div>
@@ -87,7 +87,7 @@ export default function Learn() {
         </p>
       </Panel>
       <Panel title="Glossary" className="mt-4">
-        <dl className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
           {GLOSSARY.map((g) => (
             <div key={g.term}>
               <dt className="text-sm font-semibold">{g.term}</dt>

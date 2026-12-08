@@ -11,7 +11,7 @@ import { getManifest, getTrack, type Track } from '../data/api';
 import { driverName, teamColor, useDims } from '../data/dims';
 import { ident, sql, sqlLabLink } from '../data/views';
 import { ensureContrast } from '../lib/colors';
-import { dateLong, lapTime } from '../lib/format';
+import { circuitType, dateLong, lapTime } from '../lib/format';
 
 export default function Circuits() {
   const { id } = useParams();
@@ -22,8 +22,6 @@ interface CircuitRow {
   circuit_id: string; name: string; full_name: string | null; type: string | null; iso: string | null; place: string | null;
   length_km: number | null; turns: number | null; races_held: number | null; first_year: number | null; last_year: number | null;
 }
-
-const TYPE_LABEL: Record<string, string> = { RACE: 'Permanent', STREET: 'Street', ROAD: 'Road' };
 
 function Gallery() {
   const [type, setType] = useState<'ALL' | 'RACE' | 'STREET' | 'ROAD'>('ALL');
@@ -78,7 +76,7 @@ FROM circuits c LEFT JOIN races r ON r.circuit_id = c.circuit_id GROUP BY ALL OR
       {loading && <Spinner />}
       {error ? <ErrorBox error={error} /> : null}
       {data && rows.length === 0 && <Empty>No circuit matches the filters.</Empty>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {rows.map((c) => (
           <Link key={c.circuit_id} to={`/circuits/${c.circuit_id}`} className="group rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent">
             <div className="flex items-start justify-between gap-2">
@@ -89,7 +87,7 @@ FROM circuits c LEFT JOIN races r ON r.circuit_id = c.circuit_id GROUP BY ALL OR
                 </div>
                 <div className="mt-0.5 truncate text-xs text-muted">{c.full_name ?? c.place}</div>
               </div>
-              <span className="shrink-0 rounded border border-line px-1.5 py-0.5 text-[10px] text-muted">{TYPE_LABEL[c.type ?? ''] ?? c.type}</span>
+              <span className="shrink-0 rounded border border-line px-1.5 py-0.5 text-[10px] text-muted">{circuitType(c.type)}</span>
             </div>
             <div className="my-3 grid h-28 place-items-center">
               {hasTrack(c.circuit_id) ? <GalleryThumb id={c.circuit_id} /> : <span className="text-xs text-muted">Outline pending</span>}
@@ -145,7 +143,10 @@ FROM races r
 LEFT JOIN results w ON w.race_id = r.race_id AND w.session = 'R' AND w.position = 1
 LEFT JOIN results p ON p.race_id = r.race_id AND p.session = 'R' AND p.pole
 LEFT JOIN fastest_laps f ON f.race_id = r.race_id AND f.position = 1
-WHERE r.circuit_id = '${id}' ORDER BY r.year DESC`;
+WHERE r.circuit_id = '${id}'
+-- A shared fastest lap would repeat the race; shared wins keep one row per winner.
+QUALIFY row_number() OVER (PARTITION BY r.race_id, w.driver_id ORDER BY f.driver_id) = 1
+ORDER BY r.year DESC`;
   const hist = useAsync(() => sql<HistRow>(histSql), [id]);
 
   if (info.loading) return <Spinner />;
@@ -170,12 +171,12 @@ WHERE r.circuit_id = '${id}' ORDER BY r.year DESC`;
         subtitle={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="flex items-center gap-1.5"><Flag iso2={c.iso} /> {c.full_name ?? c.name}{c.place ? ` · ${c.place}` : ''}</span>
-            <span>{TYPE_LABEL[c.type ?? ''] ?? c.type}{c.direction ? ` · ${c.direction.toLowerCase().replace('_', '-')}` : ''}</span>
+            <span>{circuitType(c.type)}{c.direction ? ` · ${c.direction.toLowerCase().replace('_', '-')}` : ''}</span>
           </span>
         }
         right={<Link to="/circuits" className="rounded-md border border-line px-3 py-1.5 text-xs text-muted hover:text-fg">← All circuits</Link>}
       />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <ChartCard
           id="circuit_map"
           footer={track.data ? `Layout seen in the ${track.data.year} data · circles mark the sector boundaries · corner numbers from MultiViewer` : undefined}
@@ -227,7 +228,7 @@ WHERE r.circuit_id = '${id}' ORDER BY r.year DESC`;
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={`${r.year}-${r.round}`} className="border-t border-line hover:bg-panel2">
+                <tr key={`${r.year}-${r.round}-${r.winner}`} className="border-t border-line hover:bg-panel2">
                   <td className="py-1.5"><Link className="text-accent hover:underline" to={`/races/${r.year}/${r.round}`}>{r.year}</Link></td>
                   <td className="text-muted">{dateLong(r.date)}</td>
                   <td>{r.winner ? <span className="flex items-center gap-2"><span className="h-4 w-1 rounded" style={{ background: teamColor(dims, r.winner_team) }} /><TeamLogo teamId={r.winner_team} size={16} />{driverName(dims, r.winner)}</span> : '–'}</td>
