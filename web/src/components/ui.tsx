@@ -92,7 +92,7 @@ export function Segmented<T extends string>({
   return (
     <div className="inline-flex items-center gap-2 text-xs text-muted">
       {label && <span>{label}</span>}
-      <div className="inline-flex rounded-md border border-line bg-panel2 p-0.5" role="group" aria-label={label}>
+      <div className="inline-flex flex-wrap rounded-md border border-line bg-panel2 p-0.5" role="group" aria-label={label}>
         {options.map((o) => (
           <button
             key={o.value}

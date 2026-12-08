@@ -66,16 +66,6 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
-a {
-  color: inherit;
-}
-button,
-select,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
 ::-webkit-scrollbar {
   height: 10px;
   width: 10px;
