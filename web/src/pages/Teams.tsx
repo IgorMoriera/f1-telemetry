@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ChartCard } from '../components/ChartCard';
 import { chartTheme, EChart } from '../components/EChart';
 import { baseOption, categoryAxis, valueAxis } from '../components/chartHelpers';
-import { TeamLogo } from '../components/badges';
+import { TeamMark } from '../components/badges';
 import { Empty, ErrorBox, PageHeader, Panel, Select, Spinner, useAsync } from '../components/ui';
 import { getManifest } from '../data/api';
 import { parquet } from '../data/duck';
@@ -128,7 +128,6 @@ function tint(z: number | null): string | undefined {
 }
 
 function Scorecard({ scored }: { scored: Scored[] }) {
-  const dims = useDims();
   return (
     <Panel title="Team Performance Index" right={<span className="text-xs text-muted">0 = average team of the season</span>}>
       <div className="overflow-x-auto">
@@ -151,10 +150,8 @@ function Scorecard({ scored }: { scored: Scored[] }) {
               <tr key={s.team_id} className="border-t border-line">
                 <td className="num py-2 pr-2 text-muted">{i + 1}</td>
                 <td className="px-2">
-                  <span className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="h-5 w-1 shrink-0 rounded" style={{ background: teamColor(dims, s.team_id) }} />
-                    <TeamLogo teamId={s.team_id} size={20} />
-                    <span className="font-medium">{teamName(dims, s.team_id)}</span>
+                  <span className="flex items-center whitespace-nowrap font-medium">
+                    <TeamMark teamId={s.team_id} size={20} />
                   </span>
                 </td>
                 <td className="num px-2 text-right font-semibold sm:px-3" style={{ background: tint(s.tpi) }}>{s.tpi == null ? '–' : (s.tpi >= 0 ? '+' : '−') + Math.abs(s.tpi).toFixed(2)}</td>
@@ -256,8 +253,8 @@ function Radar({ scored }: { scored: Scored[] }) {
         <div className="flex flex-wrap gap-1.5">
           {scored.map((s) => (
             <button key={s.team_id} type="button" aria-pressed={picked.includes(s.team_id)} onClick={() => toggle(s.team_id)}
-              className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs ${picked.includes(s.team_id) ? 'border-accent text-fg' : 'border-line text-muted'}`}>
-              <TeamLogo teamId={s.team_id} size={12} />{teamName(dims, s.team_id)}
+              className={`flex items-center rounded-lg border-2 p-0.5 text-xs ${picked.includes(s.team_id) ? 'border-accent text-fg' : 'border-transparent text-muted opacity-45 hover:opacity-100'}`}>
+              <TeamMark teamId={s.team_id} size={16} />
             </button>
           ))}
         </div>

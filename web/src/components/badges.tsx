@@ -1,7 +1,8 @@
 // Small visual atoms: country flag, team logo (with a coloured fallback badge), driver portrait.
 import { useState } from 'react';
-import { teamColor, useDims } from '../data/dims';
+import { teamColor, teamName, useDims } from '../data/dims';
 import { textOn } from '../lib/colors';
+import { INK, TILES } from './teamTiles';
 
 // Logo files found at build time, keyed by team id: adding a file is all it takes (see docs/logos.md).
 const LOGOS: Record<string, string> = Object.fromEntries(
@@ -17,42 +18,52 @@ export function Flag({ iso2, className = '' }: { iso2: string | null | undefined
 }
 
 /**
- * Team logo in a tile about `size` tall. Most team marks are wide and detailed, so the tile is twice as wide as it is
- * tall (and a little taller than text-sized `size`); it is the same for every team, which keeps names aligned.
+ * A team's symbol on a tile in the team's colour. Every tile is the same shape, which keeps columns aligned.
  * A team with no logo file gets a coloured tile with its initials.
  */
 export function TeamLogo({ teamId, size = 22, className = '' }: { teamId: string | null | undefined; size?: number; className?: string }) {
   const dims = useDims();
   if (!teamId) return null;
-  const name = dims.teams[teamId]?.n ?? teamId;
+  const name = teamName(dims, teamId);
   // By team id only: a past team must not wear the logo of its successor.
   const logo = LOGOS[teamId];
-  const height = size < 40 ? Math.round(size * 1.2) : size;
-  const width = height * 2;
+  const height = size < 40 ? Math.round(size * 1.35) : size;
+  const width = Math.round(height * 1.8);
+  const shape = { width, height, borderRadius: Math.max(4, Math.round(height / 7)) };
+  // The faint inner edge keeps the black tiles visible on the dark theme.
+  const tileClass = `inline-flex shrink-0 items-center justify-center shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)] ${className}`;
+  const color = teamColor(dims, teamId);
   if (logo) {
-    // A white tile keeps dark artwork visible on the dark theme.
+    const tile = TILES[teamId] ?? { bg: color };
     return (
-      <img
-        src={logo}
-        alt={name}
-        title={name}
-        width={width}
-        height={height}
-        loading="lazy"
-        className={`inline-block shrink-0 rounded bg-white object-contain ${className}`}
-        style={{ width, height, padding: Math.max(1, Math.round(height * 0.08)) }}
-      />
+      <span title={name} className={tileClass} style={{ ...shape, background: tile.bg }}>
+        <img
+          src={logo}
+          alt={name}
+          loading="lazy"
+          className="object-contain"
+          style={{ width: Math.round(width * 0.82), height: Math.round(height * 0.74), filter: tile.ink && INK[tile.ink] }}
+        />
+      </span>
     );
   }
-  const color = teamColor(dims, teamId);
   const initials = name.split(/[\s-]+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
   return (
-    <span
-      title={name}
-      className={`inline-flex shrink-0 items-center justify-center rounded font-bold ${className}`}
-      style={{ width, height, background: color, color: textOn(color), fontSize: Math.max(8, height * 0.38) }}
-    >
+    <span title={name} className={`${tileClass} font-bold`} style={{ ...shape, background: color, color: textOn(color), fontSize: Math.max(8, height * 0.38) }}>
       {initials}
+    </span>
+  );
+}
+
+/** A team shown by its symbol alone; the name is written only for a team there is no symbol for. */
+export function TeamMark({ teamId, size, className }: { teamId: string | null | undefined; size?: number; className?: string }) {
+  const dims = useDims();
+  if (!teamId) return <>–</>;
+  if (LOGOS[teamId]) return <TeamLogo teamId={teamId} size={size} className={className} />;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <TeamLogo teamId={teamId} size={size} className={className} />
+      {teamName(dims, teamId)}
     </span>
   );
 }

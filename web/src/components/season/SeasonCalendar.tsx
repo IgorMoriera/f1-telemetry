@@ -3,10 +3,10 @@
 import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CalendarEvent, CalendarSeason } from '../../data/api';
-import { teamName, useDims } from '../../data/dims';
+import { useDims } from '../../data/dims';
 import { circuitType } from '../../lib/format';
 import { atTrack, dateRange, ics, nextEvent, racing } from '../../lib/season';
-import { Flag, TeamLogo } from '../badges';
+import { Flag, TeamMark } from '../badges';
 import { Panel, Segmented } from '../ui';
 import { SprintBadge, TrackThumb } from './parts';
 import { useNow } from './useNow';
@@ -127,10 +127,9 @@ function EventDetail({ season, event, hasResults }: { season: CalendarSeason; ev
           <div className="mt-3 text-sm">
             <span className="text-muted">Last winner here ({won.year}): </span>
             <span className="inline-flex items-center gap-1.5 align-middle font-medium">
-              <TeamLogo teamId={won.team_id} size={16} />
+              <TeamMark teamId={won.team_id} size={16} />
               {won.name}
             </span>
-            <span className="text-muted"> · {teamName(dims, won.team_id)}</span>
           </div>
         )}
         <div className="mt-3 flex flex-wrap gap-4 text-sm">

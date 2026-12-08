@@ -4,13 +4,13 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChartCard } from '../components/ChartCard';
 import { chartTheme, EChart } from '../components/EChart';
-import { DriverAvatar, Flag, TeamLogo } from '../components/badges';
+import { DriverAvatar, Flag, TeamLogo, TeamMark } from '../components/badges';
 import { NextUp } from '../components/season/NextUp';
 import { SeasonCalendar } from '../components/season/SeasonCalendar';
 import { useNow } from '../components/season/useNow';
 import { ErrorBox, PageHeader, Panel, Segmented, Spinner, useAsync } from '../components/ui';
 import { getCalendar, getCurrent, type Calendar, type Current } from '../data/api';
-import { teamColor, teamName, useDims, type Dims } from '../data/dims';
+import { teamColor, useDims, type Dims } from '../data/dims';
 import { ensureContrast, TEAMMATE_STYLES } from '../lib/colors';
 import { dateLong, pts } from '../lib/format';
 import { championshipSeason, upcomingSeason } from '../lib/season';
@@ -68,8 +68,7 @@ function Championship({ cur, calendar }: { cur: Current; calendar: Calendar | nu
                   {driver.name}
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-sm text-muted">
-                  <TeamLogo teamId={driver.team_id} size={18} />
-                  {teamName(dims, driver.team_id)}
+                  <TeamMark teamId={driver.team_id} size={18} />
                 </div>
                 <div className="num mt-1 text-sm">
                   {pts(driver.points)} pts · {driver.wins} wins
@@ -81,10 +80,9 @@ function Championship({ cur, calendar }: { cur: Current; calendar: Calendar | nu
         {team && (
           <Panel title={waiting ? `Reigning constructors' champion · ${cur.season}` : cur.champion_team ? "Constructors' champion" : "Constructors' championship leader"}>
             <div className="flex items-center gap-4">
-              <TeamLogo teamId={team.team_id} size={64} />
+              <TeamMark teamId={team.team_id} size={72} />
               <div className="min-w-0">
-                <div className="text-lg font-semibold">{team.name}</div>
-                <div className="num mt-1 text-sm">
+                <div className="num text-sm">
                   {pts(team.points)} pts · {team.wins} wins
                 </div>
               </div>
@@ -160,10 +158,8 @@ function DriversTable({ cur, dims }: { cur: Current; dims: Dims }) {
                 </span>
               </td>
               <td className="px-2">
-                {/* On a phone the logo stands for the team, so the points stay on screen. */}
-                <span className="flex items-center gap-2 text-muted">
-                  <TeamLogo teamId={d.team_id} size={18} />
-                  <span className="hidden sm:inline">{teamName(dims, d.team_id)}</span>
+                <span className="flex items-center text-muted">
+                  <TeamMark teamId={d.team_id} size={18} />
                 </span>
               </td>
               <td className="num text-right">{d.wins}</td>
@@ -196,11 +192,8 @@ function TeamsTable({ cur }: { cur: Current }) {
             <tr key={t.team_id} className="border-t border-line">
               <td className="num py-1.5 text-muted">{t.pos}</td>
               <td>
-                <span className="flex items-center gap-2">
-                  <span className="h-5 w-1 rounded" style={{ background: t.color }} />
-                  <TeamLogo teamId={t.team_id} size={20} />
-                  <Flag iso2={t.country} />
-                  <span className="font-medium">{t.name}</span>
+                <span className="flex items-center font-medium">
+                  <TeamMark teamId={t.team_id} size={20} />
                 </span>
               </td>
               <td className="num text-right">{t.wins}</td>

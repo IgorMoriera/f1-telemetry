@@ -1,20 +1,25 @@
 # Team logos
 
-The site shows a team's logo next to its name when a file exists, and a coloured badge with the team's initials when it
-does not (`web/src/components/badges.tsx`). Nothing breaks without logos.
+The site shows a team by its **symbol alone**, on a tile in the team's colour, when a file exists; otherwise it shows a
+coloured badge with the team's initials and writes the name (`web/src/components/badges.tsx`). Nothing breaks without
+logos. The name is still there when the pointer rests on a logo, and for screen readers.
 
 ## How to add one
 
-1. Save the logo as **SVG** (or PNG / WebP) named after the **team id**, for example `ferrari.svg`.
+1. Save the symbol as **SVG** (or PNG / WebP) named after the **team id**, for example `ferrari.svg`. Leave out sponsors
+   and wording such as "F1 Team", and crop to the edges of the artwork.
 2. Put it in `web/src/assets/logos/teams/`.
-3. Commit; the site deploys by itself.
+3. Choose its tile in `web/src/components/teamTiles.ts`: a background colour and, for one-colour artwork, the ink to draw
+   it in (`white`, `black` or `invert`). Without an entry the tile takes the team's chart colour.
+4. Commit; the site deploys by itself.
 
-Each id has its own file: a past team keeps its own logo and never borrows the one of its successor. Logos are drawn in
-a small square on a white tile, so square or near-square artwork reads best and dark logos stay visible.
+Each id has its own file: a past team keeps its own logo and never borrows the one of its successor.
 
 ## The files and where they came from
 
-Downloaded unchanged on 2026-12-08. The "free" files are marked public domain on Wikimedia Commons (simple shapes and lettering). The others exist only on
+Downloaded on 2026-12-08 and then cut down to the team's symbol: sponsors and wording around it were removed, the
+drawing itself was not altered (the site recolours some of them with CSS). Alfa Romeo, Kick Sauber, Racing Point and
+Williams have no separate symbol in these files, so their own lettering is what remains. The "free" files are marked public domain on Wikimedia Commons (simple shapes and lettering). The others exist only on
 English Wikipedia as **non-free** images: their owners keep the copyright, and Wikipedia's right to show them does not
 extend to this site. They are here by the site owner's choice; remove a file and the initials badge takes its place.
 

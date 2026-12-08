@@ -4,9 +4,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ChartCard } from '../components/ChartCard';
 import { chartTheme, EChart } from '../components/EChart';
 import { baseOption, categoryAxis, valueAxis } from '../components/chartHelpers';
-import { DriverAvatar, TeamLogo } from '../components/badges';
+import { DriverAvatar, TeamMark } from '../components/badges';
 import { Empty, ErrorBox, PageHeader, Panel, Select, Spinner, useAsync } from '../components/ui';
-import { teamColor, teamName, useDims, type Dims } from '../data/dims';
+import { teamColor, useDims, type Dims } from '../data/dims';
 import { ident, int, sql, sqlLabLink } from '../data/views';
 import { ensureContrast } from '../lib/colors';
 import { pts } from '../lib/format';
@@ -222,8 +222,8 @@ function Result({ rows, a, b, dims, text }: { rows: Row[]; a: string; b: string;
             <div className="flex justify-between"><dt className="text-muted">Races together</dt><dd className="num">{rows.length}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">As teammates</dt><dd className="num">{stats.mates} ({pct(stats.mates / rows.length)})</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Points in those races</dt><dd className="num">{pts(stats.ptsA)} – {pts(stats.ptsB)}</dd></div>
-            <div className="flex items-center justify-between"><dt className="text-muted">Main team A</dt><dd className="flex items-center gap-1.5"><TeamLogo teamId={stats.teamA} size={16} />{teamName(dims, stats.teamA)}</dd></div>
-            <div className="flex items-center justify-between"><dt className="text-muted">Main team B</dt><dd className="flex items-center gap-1.5"><TeamLogo teamId={stats.teamB} size={16} />{teamName(dims, stats.teamB)}</dd></div>
+            <div className="flex items-center justify-between"><dt className="text-muted">Main team A</dt><dd className="flex items-center gap-1.5"><TeamMark teamId={stats.teamA} size={16} /></dd></div>
+            <div className="flex items-center justify-between"><dt className="text-muted">Main team B</dt><dd className="flex items-center gap-1.5"><TeamMark teamId={stats.teamB} size={16} /></dd></div>
           </dl>
           {stats.mates / rows.length < 0.5 && <p className="mt-3 text-xs text-warn">They were mostly in different cars, so this compares cars as much as drivers.</p>}
         </Panel>
@@ -248,7 +248,7 @@ function Result({ rows, a, b, dims, text }: { rows: Row[]; a: string; b: string;
               {bySeason.map((s) => (
                 <tr key={s.year} className="border-t border-line">
                   <td className="num py-1.5">{s.year}</td>
-                  <td className="text-muted"><span className="flex items-center gap-1.5"><TeamLogo teamId={s.ta} size={14} />{teamName(dims, s.ta)}{s.ta !== s.tb && <> vs <TeamLogo teamId={s.tb} size={14} />{teamName(dims, s.tb)}</>}</span></td>
+                  <td className="text-muted"><span className="flex items-center gap-1.5"><TeamMark teamId={s.ta} size={14} />{s.ta !== s.tb && <> vs <TeamMark teamId={s.tb} size={14} /></>}</span></td>
                   <td className="num text-right text-muted">{s.n}</td>
                   <td className="num text-right">{s.qa} – {s.qb}</td>
                   <td className="num text-right">{s.ra} – {s.rb}</td>

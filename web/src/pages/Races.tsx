@@ -5,9 +5,9 @@ import { StintsChart, PositionsChart } from '../charts/RaceCharts';
 import { ChartCard } from '../components/ChartCard';
 import { chartTheme, EChart } from '../components/EChart';
 import { FiaPanel } from '../components/FiaDocs';
-import { DriverAvatar, Flag, TeamLogo } from '../components/badges';
+import { DriverAvatar, Flag, TeamLogo, TeamMark } from '../components/badges';
 import { Empty, ErrorBox, PageHeader, Panel, Segmented, Select, Spinner, useAsync } from '../components/ui';
-import { driverName, teamColor, teamName, useDims } from '../data/dims';
+import { driverName, teamColor, useDims } from '../data/dims';
 import { getSessions, loadSession, type SessionInfo } from '../data/session';
 import { int, sql, sqlLabLink } from '../data/views';
 import { ensureContrast } from '../lib/colors';
@@ -268,7 +268,7 @@ ORDER BY coalesce(r.position, 999), r.driver_number`;
                     </span>
                   </td>
                   <td>
-                    <span className="flex items-center gap-2 text-muted"><TeamLogo teamId={r.team_id} size={16} />{teamName(dims, r.team_id)}</span>
+                    <span className="flex items-center text-muted"><TeamMark teamId={r.team_id} size={16} /></span>
                   </td>
                   <td className="num text-right text-muted">{r.grid && r.grid > 0 ? r.grid : 'PL'}</td>
                   <td className={`num text-right ${gained == null ? 'text-muted' : gained > 0 ? 'text-good' : gained < 0 ? 'text-warn' : 'text-muted'}`}>
@@ -342,7 +342,7 @@ WHERE race_id = ${int(race.race_id)} AND session = '${kind}' ORDER BY coalesce(p
                 <tr key={r.driver_id} className="border-t border-line">
                   <td className="num py-1.5 font-medium">{r.position ?? r.position_text}</td>
                   <td><span className="flex items-center gap-2"><span className="h-5 w-1 rounded" style={{ background: teamColor(dims, r.team_id) }} />{driverName(dims, r.driver_id)}</span></td>
-                  <td><span className="flex items-center gap-2 text-muted"><TeamLogo teamId={r.team_id} size={16} />{teamName(dims, r.team_id)}</span></td>
+                  <td><span className="flex items-center text-muted"><TeamMark teamId={r.team_id} size={16} /></span></td>
                   {(['q1_ms', 'q2_ms', 'q3_ms'] as const).map((k) => (
                     <td key={k} className={`num text-right ${r[k] != null && r[k] === b[k] ? 'font-semibold text-purple-400' : ''}`}>{lapTime(r[k])}</td>
                   ))}
@@ -395,7 +395,7 @@ function Practice({ race }: { race: RaceInfo }) {
             <tr key={r.driver_id} className="border-t border-line">
               <td className="num py-1.5">{r.position}</td>
               <td><span className="flex items-center gap-2"><span className="h-5 w-1 rounded" style={{ background: teamColor(dims, r.team_id) }} />{driverName(dims, r.driver_id)}</span></td>
-              <td><span className="flex items-center gap-2 text-muted"><TeamLogo teamId={r.team_id} size={16} />{teamName(dims, r.team_id)}</span></td>
+              <td><span className="flex items-center text-muted"><TeamMark teamId={r.team_id} size={16} /></span></td>
               <td className="num text-right">{lapTime(r.best_ms)}</td>
               <td className="num text-right text-muted">{r.best_ms != null && lead != null && r.position > 1 ? `+${secs(r.best_ms - lead)}` : ''}</td>
               <td className="num text-right text-muted">{r.laps ?? ''}</td>
