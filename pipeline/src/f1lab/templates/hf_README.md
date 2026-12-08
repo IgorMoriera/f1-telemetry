@@ -29,6 +29,7 @@ row counts, hashes and the last update time, and `dictionary.json` for the colum
 | `telemetry/<year>/<round>_<gp>/<session>.parquet` | Speed, throttle, brake, gear, rpm and position on a 10 m distance grid, one row per lap and 10 m |
 | `tracks/` | Circuit outline, sectors and numbered corners |
 | `hot/` | Tiny JSON documents read by the website |
+| `news/` | Headlines and short extracts from public feeds, with links, for the website's News page |
 
 ## Query it
 
@@ -49,6 +50,8 @@ duckdb.sql("""
 * **TracingInsights** ([github.com/TracingInsights](https://github.com/TracingInsights)): FastF1-processed laps and car data for 2018-2022 (2018: Apache-2.0, 2019-2022: MIT), reshaped into the same tables; `dim/sessions.source` tells which source a session comes from.
 * **MultiViewer** circuit API: corner positions and pit-lane time loss.
 * FIA documents are **linked, not re-hosted**.
+* `news/news.json`: headlines and extracts belong to their publishers (**FIA**, **BBC Sport**), link back to them, and
+  are **not** data you may reuse under this dataset's terms.
 
 This is an unofficial, non-commercial project. It is not affiliated with Formula 1, the FIA or any team. F1, FORMULA ONE and
 related marks are trademarks of Formula One Licensing B.V. Use the data for non-commercial purposes and keep the attributions

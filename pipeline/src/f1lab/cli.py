@@ -125,6 +125,24 @@ def cmd_calendar(args: argparse.Namespace) -> None:
     print(f"hot/calendar.json {'written' if changed else 'unchanged'} ({summary or 'nothing published yet'})")
 
 
+def cmd_news(args: argparse.Namespace) -> None:
+    """F1 headlines from the FIA and BBC Sport feeds (news/news.json), published on their own with --publish."""
+    from . import hf_sync, news
+
+    config.ensure_dirs()
+    previous = news.read_previous()
+    doc, problems, answered = news.build(previous)
+    for problem in problems:
+        print("WARN ", problem)
+    if not answered:
+        sys.exit("no feed answered: the previous headlines stay")
+    changed = news.write(doc, previous)
+    counts = ", ".join(f"{s['name']}: {sum(1 for i in doc['items'] if i['source'] == s['id'])}" for s in doc["sources"])
+    print(f"{news.REL_PATH} {'written' if changed else 'unchanged'} ({counts})")
+    if changed and args.publish:
+        print(hf_sync.upload_file(news.REL_PATH, message=f"News {doc['generated_at']}"))
+
+
 def cmd_validate(args: argparse.Namespace) -> None:
     """Quality gate. Exit code 1 when any check fails."""
     from . import hf_sync
@@ -203,6 +221,9 @@ def main(argv: list[str] | None = None) -> int:
     hp.add_argument("--year", type=int, default=None)
     hp.set_defaults(func=cmd_hot)
     sub.add_parser("calendar", help="race calendar of this season and the next").set_defaults(func=cmd_calendar)
+    np_ = sub.add_parser("news", help="F1 headlines from the FIA and BBC Sport feeds")
+    np_.add_argument("--publish", action="store_true", help="upload the file if the headlines changed")
+    np_.set_defaults(func=cmd_news)
     vp = sub.add_parser("validate", help="quality gate before publishing")
     vp.add_argument("--offline", action="store_true", help="skip the comparison with the remote manifest")
     vp.set_defaults(func=cmd_validate)

@@ -106,7 +106,9 @@ def build_manifest(root: Path | None = None, extra: dict | None = None, keep: di
         if ".cache" in p.parts:  # download bookkeeping of huggingface_hub
             continue
         if p.is_file() and p.suffix in {".parquet", ".json"} and p.name != "manifest.json":
-            files[p.relative_to(root).as_posix()] = file_entry(p, root)
+            rel = p.relative_to(root).as_posix()
+            if not rel.startswith(config.SELF_PUBLISHED):
+                files[rel] = file_entry(p, root)
     manifest = {
         "schema_version": config.SCHEMA_VERSION,
         "pipeline_version": config.PIPELINE_VERSION,

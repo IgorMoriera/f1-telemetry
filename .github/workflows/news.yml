@@ -1,0 +1,47 @@
+name: News
+
+# Reads the FIA and BBC Sport feeds and publishes news/news.json, the headlines behind the News page.
+# It is separate from the data update so that it stays light and frequent; it writes only that one file.
+# Required secret: HF_TOKEN (the same one the data update uses).
+
+on:
+  push:
+    branches: [main]
+    paths: ["pipeline/src/f1lab/news.py", ".github/workflows/news.yml"]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-pipeline
+
+      - name: Check configuration
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::warning::The repository secret HF_TOKEN is not set: the headlines were not updated."
+            echo "READY=false" >> "$GITHUB_ENV"
+          else
+            echo "READY=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Previous headlines
+        if: env.READY == 'true'
+        run: f1lab pull "news/*"
+
+      - name: Fetch the feeds and publish what is new
+        if: env.READY == 'true'
+        run: f1lab news --publish

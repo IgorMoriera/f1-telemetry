@@ -5,6 +5,7 @@ import { Spinner } from './components/ui';
 import Home from './pages/Home';
 
 // Heavy pages (DuckDB, charts) are code-split so the home page stays small.
+const News = lazy(() => import('./pages/News'));
 const Analysis = lazy(() => import('./pages/Analysis'));
 const Compare = lazy(() => import('./pages/Compare'));
 const Teams = lazy(() => import('./pages/Teams'));
@@ -27,6 +28,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="news" element={<News />} />
           <Route path="analysis" element={<Analysis />} />
           <Route path="compare" element={<Compare />} />
           <Route path="teams" element={<Teams />} />

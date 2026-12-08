@@ -7,6 +7,7 @@ import { useAsync } from './ui';
 
 const NAV: { to: string; label: string; icon: string }[] = [
   { to: '/', label: 'Home', icon: '◉' },
+  { to: '/news', label: 'News', icon: '≣' },
   { to: '/analysis', label: 'Analysis', icon: '∿' },
   { to: '/compare', label: 'Compare', icon: '⇄' },
   { to: '/teams', label: 'Teams', icon: '▦' },

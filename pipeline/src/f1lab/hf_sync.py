@@ -47,6 +47,18 @@ def pull(patterns: list[str], root: Path | None = None, repo_id: str | None = No
     )
 
 
+def upload_file(rel_path: str, message: str, root: Path | None = None, repo_id: str | None = None) -> str:
+    """Commit one file by itself, without touching the manifest (for files with a schedule of their own)."""
+    info = _api().upload_file(
+        path_or_fileobj=str((root or config.DATA_DIR) / rel_path),
+        path_in_repo=rel_path,
+        repo_id=repo_id or config.HF_REPO_ID,
+        repo_type="dataset",
+        commit_message=message,
+    )
+    return info.commit_url
+
+
 def publish(
     root: Path | None = None,
     repo_id: str | None = None,
@@ -67,6 +79,8 @@ def publish(
         if not p.is_file() or ".cache" in p.parts:
             continue
         rel = p.relative_to(root).as_posix()
+        if rel.startswith(config.SELF_PUBLISHED):
+            continue
         local_paths.add(rel)
         if rel == "manifest.json":
             ops.append(CommitOperationAdd(path_in_repo=rel, path_or_fileobj=str(p)))

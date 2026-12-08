@@ -18,6 +18,9 @@ HF_REPO_ID = os.environ.get("F1LAB_HF_REPO", "Igor-Moreira/f1-lab-data")
 DATA_DIR = Path(os.environ.get("F1LAB_DATA_DIR", Path.home() / ".f1lab" / "data"))
 RAW_DIR = DATA_DIR.parent / "raw"
 
+# Folders published on their own schedule by their own command: the data manifest and `publish` leave them alone.
+SELF_PUBLISHED = ("news/",)
+
 # Semantic version of the table layout. The web app refuses an unknown MAJOR version.
 SCHEMA_VERSION = "1.0.0"
 PIPELINE_VERSION = __version__

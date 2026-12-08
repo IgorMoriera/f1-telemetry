@@ -1,8 +1,8 @@
 name: Keep scheduled workflows enabled
 
 # GitHub switches off the scheduled workflows of a public repository after 60 days without repository activity.
-# Once a month this job asks the API to (re-)enable the data update, which restarts that timer.
-# If the update is ever disabled anyway, open Actions -> Data update -> "Enable workflow".
+# Once a month this job asks the API to (re-)enable the scheduled updates, which restarts that timer.
+# If one is ever disabled anyway, open Actions -> its name -> "Enable workflow".
 
 on:
   schedule:
@@ -17,7 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Enable the data update workflow
+      - name: Enable the scheduled workflows
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/data-update.yml/enable"
+        run: |
+          for workflow in data-update.yml news.yml; do
+            gh api --method PUT "repos/${{ github.repository }}/actions/workflows/$workflow/enable"
+          done

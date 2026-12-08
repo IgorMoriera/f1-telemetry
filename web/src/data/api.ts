@@ -118,6 +118,11 @@ export interface Calendar { source: string; generated_at: string; seasons: Calen
 
 export const getCurrent = () => fetchJson<Current>('hot/current.json');
 export const getCalendar = () => fetchJson<Calendar>('hot/calendar.json');
+
+/** A headline: the publisher's title and a short extract, linking to the story on their site. */
+export interface NewsItem { source: string; title: string; summary: string; url: string; published: string; topics: string[] }
+export interface News { generated_at: string; sources: { id: string; name: string; home: string }[]; items: NewsItem[] }
+export const getNews = () => fetchJson<News>('news/news.json');
 export const getRegs = () => fetchJson<RegsIndex>('regs/editions.json');
 export const getFia = (year: number) => fetchJson<FiaYear>(`fia/${year}.json`);
 export const getManifest = () => fetchJson<Manifest>('manifest.json');

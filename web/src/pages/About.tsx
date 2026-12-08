@@ -9,7 +9,8 @@ const CREDITS: { name: string; url: string; what: string; license: string }[] = 
   { name: 'flag-icons', url: 'https://github.com/lipis/flag-icons', what: 'Country flags', license: 'MIT' },
   { name: 'Apache ECharts', url: 'https://echarts.apache.org', what: 'Charts', license: 'Apache-2.0' },
   { name: 'DuckDB-WASM', url: 'https://duckdb.org/docs/api/wasm/overview', what: 'SQL engine that runs in your browser', license: 'MIT' },
-  { name: 'FIA', url: 'https://www.fia.com/documents/championships/fia-formula-one-world-championship-14', what: 'Official decisions and regulations are linked, never re-hosted', license: '© FIA' },
+  { name: 'FIA', url: 'https://www.fia.com/documents/championships/fia-formula-one-world-championship-14', what: 'Official decisions and regulations are linked, never re-hosted; news headlines', license: '© FIA' },
+  { name: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/formula1', what: 'News headlines and summaries, linked to the stories', license: '© BBC' },
 ];
 
 export default function About() {
