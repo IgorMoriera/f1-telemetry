@@ -8,6 +8,10 @@ name: Data update
 # Required secret: HF_TOKEN (a Hugging Face token with write access to the dataset).
 
 on:
+  # A change to the pipeline runs the update at once, so a new kind of file reaches the site without anyone clicking.
+  push:
+    branches: [main]
+    paths: ["pipeline/**", ".github/workflows/data-update.yml"]
   schedule:
     - cron: "0 */3 * * 5,6,0,1"
     - cron: "0 6 * * *"
@@ -113,6 +117,13 @@ jobs:
       - name: Home page files
         if: env.READY == 'true'
         run: f1lab hot
+
+      # This season and the next from OpenF1. If it does not answer, the previous calendar stays.
+      - name: Race calendar
+        if: env.READY == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: f1lab calendar
 
       - name: Quality gate
         if: env.READY == 'true'

@@ -37,7 +37,8 @@ def build_sessions(year: int, races: pd.DataFrame, of1_sessions: pd.DataFrame) -
     """
     yr_races = races[races["year"] == year].copy()
     yr_races["date_ts"] = pd.to_datetime(yr_races["date"])
-    if of1_sessions.empty:
+    # OpenF1 publishes a season before f1db does: with no f1db calendar yet there is nothing to match.
+    if of1_sessions.empty or yr_races.empty:
         return pd.DataFrame()
 
     s = of1_sessions.copy()
@@ -77,6 +78,8 @@ def build_sessions(year: int, races: pd.DataFrame, of1_sessions: pd.DataFrame) -
                 "openf1_circuit_key": int(r["circuit_key"]),
             }
         )
+    if not rows:
+        return pd.DataFrame()
     out = pd.DataFrame(rows)
     # Two OpenF1 sessions can map to the same id only if the source is inconsistent; keep the first.
     return out.drop_duplicates("session_id").sort_values(["round", "start_utc"]).reset_index(drop=True)

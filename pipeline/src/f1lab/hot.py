@@ -38,7 +38,8 @@ def build_current(year: int | None = None) -> dict:
     fl = read_table("history/fastest_laps.parquet")
     quali = read_table("history/qualifying.parquet")
 
-    year = year or int(results["year"].max())
+    # The championship moves to a new season with its first Grand Prix result, not with its calendar.
+    year = year or int(results.loc[results["session"] == "R", "year"].max())
     season_races = races[races["year"] == year].sort_values("round")
     done_rounds = sorted(results[(results["year"] == year) & (results["session"] == "R")]["round"].unique())
     last_round = int(done_rounds[-1]) if done_rounds else 0
@@ -141,7 +142,9 @@ def build_dims() -> dict:
     teams = read_table("dim/teams.parquet")
     drivers = read_table("dim/drivers.parquet")
     circuits = read_table("dim/circuits.parquet")
-    races = read_table("dim/races.parquet")
+    # Only seasons with a result: the data pages open on the latest one, so a published calendar alone (the next
+    # season before its first race) must not move them to an empty year.
+    results = read_table("history/results.parquet")
 
     # Latest portrait published by OpenF1 for each driver code (2023 onwards).
     heads: dict[str, str] = {}
@@ -165,7 +168,7 @@ def build_dims() -> dict:
                            "turns": None if pd.isna(r.turns) else int(r.turns), "type": r.type, "races": int(r.races_held)}
             for r in circuits.itertuples()
         },
-        "years": sorted({int(y) for y in races["year"]}),
+        "years": sorted({int(y) for y in results.loc[results["session"] == "R", "year"]}),
     }
 
 

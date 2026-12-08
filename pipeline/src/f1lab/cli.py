@@ -115,6 +115,16 @@ def cmd_hot(args: argparse.Namespace) -> None:
     print(f"hot/current.json: season {doc['season']} {doc['status']} ({doc['rounds_done']}/{doc['rounds_total']})")
 
 
+def cmd_calendar(args: argparse.Namespace) -> None:
+    """Calendar of this season and the next, with session times (hot/calendar.json)."""
+    from . import schedule
+
+    doc = schedule.build()
+    changed = schedule.write(doc)
+    summary = ", ".join(f"{s['season']}: {sum(1 for e in s['events'] if not e['cancelled'])} rounds" for s in doc["seasons"])
+    print(f"hot/calendar.json {'written' if changed else 'unchanged'} ({summary or 'nothing published yet'})")
+
+
 def cmd_validate(args: argparse.Namespace) -> None:
     """Quality gate. Exit code 1 when any check fails."""
     from . import hf_sync
@@ -192,6 +202,7 @@ def main(argv: list[str] | None = None) -> int:
     hp = sub.add_parser("hot", help="hot/current.json for the home page")
     hp.add_argument("--year", type=int, default=None)
     hp.set_defaults(func=cmd_hot)
+    sub.add_parser("calendar", help="race calendar of this season and the next").set_defaults(func=cmd_calendar)
     vp = sub.add_parser("validate", help="quality gate before publishing")
     vp.add_argument("--offline", action="store_true", help="skip the comparison with the remote manifest")
     vp.set_defaults(func=cmd_validate)

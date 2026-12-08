@@ -7,6 +7,7 @@ impossible physical values, shrinking tables, and ids that do not exist in the d
 from __future__ import annotations
 
 import glob
+import json
 
 import pandas as pd
 
@@ -80,6 +81,15 @@ def validate(remote_files: dict | None = None) -> Report:
         rep.check(t["gear"].between(0, 8).all(), f"telemetry/{name}: gear outside 0..8")
         rep.check(t["throttle"].between(0, 100).all(), f"telemetry/{name}: throttle outside 0..100")
         rep.check(t["brake"].isin([0, 1]).all(), f"telemetry/{name}: brake not 0/1")
+
+    # ---- race calendar (absent until `f1lab calendar` has run) -----------------------------
+    calendar = root / "hot" / "calendar.json"
+    if calendar.exists():
+        for season in json.loads(calendar.read_text(encoding="utf-8"))["seasons"]:
+            rounds = [e for e in season["events"] if not e["cancelled"]]
+            rep.check([e["round"] for e in rounds] == list(range(1, len(rounds) + 1)), f"calendar {season['season']}: rounds not in order")
+            rep.check([e["start"] for e in rounds] == sorted(e["start"] for e in rounds), f"calendar {season['season']}: dates not in order")
+            rep.check(all(e["circuit_id"] for e in rounds), f"calendar {season['season']}: events at an unknown circuit", warn_only=True)
 
     # ---- non-regression against the previous publication -----------------------------------
     if remote_files:
