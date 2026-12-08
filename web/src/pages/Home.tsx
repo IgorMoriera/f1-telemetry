@@ -143,8 +143,8 @@ function DriversTable({ cur, dims }: { cur: Current; dims: Dims }) {
             <th>Driver</th>
             <th>Team</th>
             <th className="num text-right">Wins</th>
-            <th className="num text-right">Gap</th>
-            <th className="num text-right">Pts</th>
+            <th className="num hidden text-right sm:table-cell">Gap</th>
+            <th className="num pl-2 text-right">Pts</th>
           </tr>
         </thead>
         <tbody>
@@ -156,18 +156,19 @@ function DriversTable({ cur, dims }: { cur: Current; dims: Dims }) {
                   <span className="h-5 w-1 rounded" style={{ background: teamColor(dims, d.team_id) }} />
                   <Flag iso2={d.country} />
                   <span className="font-medium">{d.name}</span>
-                  <span className="text-xs text-muted">{d.code}</span>
+                  <span className="hidden text-xs text-muted sm:inline">{d.code}</span>
                 </span>
               </td>
-              <td>
+              <td className="px-2">
+                {/* On a phone the logo stands for the team, so the points stay on screen. */}
                 <span className="flex items-center gap-2 text-muted">
                   <TeamLogo teamId={d.team_id} size={18} />
-                  {teamName(dims, d.team_id)}
+                  <span className="hidden sm:inline">{teamName(dims, d.team_id)}</span>
                 </span>
               </td>
               <td className="num text-right">{d.wins}</td>
-              <td className="num text-right text-muted">{d.gap ? `−${pts(d.gap)}` : '–'}</td>
-              <td className="num text-right font-semibold">{pts(d.points)}</td>
+              <td className="num hidden text-right text-muted sm:table-cell">{d.gap ? `−${pts(d.gap)}` : '–'}</td>
+              <td className="num pl-2 text-right font-semibold">{pts(d.points)}</td>
             </tr>
           ))}
         </tbody>

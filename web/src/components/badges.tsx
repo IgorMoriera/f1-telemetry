@@ -16,13 +16,19 @@ export function Flag({ iso2, className = '' }: { iso2: string | null | undefined
   return <span className={`fi fi-${iso2.toLowerCase()} ${className}`} title={iso2.toUpperCase()} style={{ borderRadius: 2 }} />;
 }
 
-/** Team logo. A team with no logo file gets a coloured square with its initials. */
+/**
+ * Team logo in a tile about `size` tall. Most team marks are wide and detailed, so the tile is twice as wide as it is
+ * tall (and a little taller than text-sized `size`); it is the same for every team, which keeps names aligned.
+ * A team with no logo file gets a coloured tile with its initials.
+ */
 export function TeamLogo({ teamId, size = 22, className = '' }: { teamId: string | null | undefined; size?: number; className?: string }) {
   const dims = useDims();
   if (!teamId) return null;
   const name = dims.teams[teamId]?.n ?? teamId;
   // By team id only: a past team must not wear the logo of its successor.
   const logo = LOGOS[teamId];
+  const height = size < 40 ? Math.round(size * 1.2) : size;
+  const width = height * 2;
   if (logo) {
     // A white tile keeps dark artwork visible on the dark theme.
     return (
@@ -30,11 +36,11 @@ export function TeamLogo({ teamId, size = 22, className = '' }: { teamId: string
         src={logo}
         alt={name}
         title={name}
-        width={size}
-        height={size}
+        width={width}
+        height={height}
         loading="lazy"
         className={`inline-block shrink-0 rounded bg-white object-contain ${className}`}
-        style={{ width: size, height: size, padding: Math.max(1, Math.round(size * 0.08)) }}
+        style={{ width, height, padding: Math.max(1, Math.round(height * 0.08)) }}
       />
     );
   }
@@ -44,7 +50,7 @@ export function TeamLogo({ teamId, size = 22, className = '' }: { teamId: string
     <span
       title={name}
       className={`inline-flex shrink-0 items-center justify-center rounded font-bold ${className}`}
-      style={{ width: size, height: size, background: color, color: textOn(color), fontSize: Math.max(8, size * 0.38) }}
+      style={{ width, height, background: color, color: textOn(color), fontSize: Math.max(8, height * 0.38) }}
     >
       {initials}
     </span>

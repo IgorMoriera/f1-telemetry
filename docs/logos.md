@@ -12,11 +12,11 @@ does not (`web/src/components/badges.tsx`). Nothing breaks without logos.
 Each id has its own file: a past team keeps its own logo and never borrows the one of its successor. Logos are drawn in
 a small square on a white tile, so square or near-square artwork reads best and dark logos stay visible.
 
-## Files and where they can be found
+## The files and where they came from
 
-The "free" files are marked public domain on Wikimedia Commons (simple shapes and lettering). The others exist only on
+Downloaded unchanged on 2026-12-08. The "free" files are marked public domain on Wikimedia Commons (simple shapes and lettering). The others exist only on
 English Wikipedia as **non-free** images: their owners keep the copyright, and Wikipedia's right to show them does not
-extend to this site. A team's own press kit is the better source for those.
+extend to this site. They are here by the site owner's choice; remove a file and the initials badge takes its place.
 
 | File name | Seasons | Source page (file name there) | Where | Licence shown |
 |---|---|---|---|---|
@@ -40,7 +40,8 @@ extend to this site. A team's own press kit is the better source for those.
 | `sauber` | 2018 | Sauber F1 Team logo.svg | Commons | public domain |
 | `kick-sauber` | 2024–2025 | 2023 Stake F1 Team Kick Sauber logo.png | Commons | public domain |
 
-Teams from before 2018 show the initials badge.
+`rb.svg` is a copy of `racing-bulls.svg`. A team that still races shows today's logo in its past seasons too, and teams
+from before 2018 show the initials badge.
 
 ## Notes
 
