@@ -1,7 +1,7 @@
 // Rules Hub: every published edition of the FIA Formula 1 regulations, listed by season and linked to the official PDF.
 // The documents are never re-hosted: the page only holds titles, dates and links to fia.com.
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChartCard } from '../components/ChartCard';
 import { EChart } from '../components/EChart';
 import { baseOption, categoryAxis, useOption, valueAxis } from '../components/chartHelpers';
@@ -45,6 +45,10 @@ export default function Rules() {
         subtitle="Every edition of the Formula 1 regulations the FIA has published, newest first, with a link to the official PDF. The documents stay on fia.com: read the original before relying on any summary."
         right={options.length > 0 ? <Select label="Season" value={selected} onChange={(v) => setParams({ s: String(v) })} options={options} /> : undefined}
       />
+      <Link to="/rules/car" className="mb-4 block rounded-xl border border-line bg-panel px-4 py-3 text-sm hover:bg-panel2">
+        <span className="font-semibold text-accent">Car evolution →</span>{' '}
+        <span className="text-muted">What the rules changed on the car from 2020 on, shown on a technical drawing.</span>
+      </Link>
       {loading && <Spinner />}
       {error ? (
         <Empty>

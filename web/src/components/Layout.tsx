@@ -14,6 +14,7 @@ const NAV: { to: string; label: string; icon: string }[] = [
   { to: '/circuits', label: 'Circuits', icon: '◌' },
   { to: '/fia', label: 'FIA documents', icon: '❏' },
   { to: '/rules', label: 'Rules Hub', icon: '§' },
+  { to: '/rules/car', label: 'Car evolution', icon: '✎' },
   { to: '/history', label: 'History', icon: '⌛' },
   { to: '/query', label: 'SQL Lab', icon: '⌘' },
   { to: '/learn', label: 'Learn', icon: '?' },
@@ -48,7 +49,7 @@ export function Layout() {
             <NavLink
               key={n.to}
               to={n.to}
-              end={n.to === '/'}
+              end={n.to === '/' || n.to === '/rules'}
               title={n.label}
               className={({ isActive }) =>
                 `mb-0.5 flex items-center gap-3 rounded-md px-2.5 py-2 text-sm ${isActive ? 'bg-accent/15 font-medium text-fg' : 'text-muted hover:bg-panel2 hover:text-fg'}`
