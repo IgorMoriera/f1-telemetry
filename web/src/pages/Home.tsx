@@ -1,95 +1,134 @@
-import { useMemo, useState } from 'react';
+// The championship of the season that is on, the countdown to the next weekend and the full calendar.
+// Which year is shown follows the data and the clock, so a new season needs no change here.
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChartCard } from '../components/ChartCard';
 import { chartTheme, EChart } from '../components/EChart';
 import { DriverAvatar, Flag, TeamLogo } from '../components/badges';
+import { NextUp } from '../components/season/NextUp';
+import { SeasonCalendar } from '../components/season/SeasonCalendar';
+import { useNow } from '../components/season/useNow';
 import { ErrorBox, PageHeader, Panel, Segmented, Spinner, useAsync } from '../components/ui';
-import { getCurrent, type Current } from '../data/api';
+import { getCalendar, getCurrent, type Calendar, type Current } from '../data/api';
 import { teamColor, teamName, useDims, type Dims } from '../data/dims';
 import { ensureContrast, TEAMMATE_STYLES } from '../lib/colors';
 import { dateLong, pts } from '../lib/format';
+import { championshipSeason, upcomingSeason } from '../lib/season';
 
 export default function Home() {
   const { data, error, loading } = useAsync(getCurrent, []);
-  if (loading) return <Spinner label="Loading the championship…" />;
+  // The calendar is an extra: without it the page still shows the championship.
+  const calendar = useAsync(() => getCalendar().catch(() => null), []);
+  if (loading || calendar.loading) return <Spinner label="Loading the championship…" />;
   if (error || !data) return <ErrorBox error={error} hint="The data update may be running. Try again in a few minutes." />;
-  return <Championship cur={data} />;
+  return <Championship cur={data} calendar={calendar.data ?? null} />;
 }
 
-function Championship({ cur }: { cur: Current }) {
+function Championship({ cur, calendar }: { cur: Current; calendar: Calendar | null }) {
   const dims = useDims();
+  const now = useNow(60_000);
+  const calendarRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<'drivers' | 'constructors'>('drivers');
-  const done = cur.status === 'complete';
+  const season = championshipSeason(calendar, now, cur.season);
+  // The new season has started but has no Grand Prix result yet.
+  const waiting = season > cur.season;
+  const done = !waiting && cur.status === 'complete';
+  const shown = calendar ? upcomingSeason(calendar, now) : null;
+  const driver = cur.champion ?? cur.drivers[0];
+  const team = cur.champion_team ?? cur.constructors[0];
 
   return (
     <>
       <PageHeader
-        title={`${cur.season} championship`}
+        title={`${season} championship`}
         subtitle={
-          done
-            ? `Final standings after round ${cur.rounds_done} of ${cur.rounds_total}.`
-            : `After round ${cur.rounds_done} of ${cur.rounds_total}.`
+          waiting
+            ? `The ${season} season is under way. Standings appear after the first Grand Prix.`
+            : done
+              ? `Final standings after round ${cur.rounds_done} of ${cur.rounds_total}.`
+              : `After round ${cur.rounds_done} of ${cur.rounds_total}.`
         }
-        right={<span className="rounded-full border border-line px-3 py-1 text-xs text-muted">{done ? 'Season complete' : 'Season in progress'}</span>}
+        right={
+          <span className="rounded-full border border-line px-3 py-1 text-xs text-muted">
+            {waiting ? 'Season started' : done ? 'Season complete' : 'Season in progress'}
+          </span>
+        }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {cur.champion && (
-          <Panel title="Drivers' champion">
+      {shown && <NextUp season={shown} onShowCalendar={() => calendarRef.current?.scrollIntoView({ behavior: 'smooth' })} />}
+
+      <div className={`grid grid-cols-1 gap-4 ${waiting ? 'lg:grid-cols-2' : 'lg:grid-cols-3'}`}>
+        {driver && (
+          <Panel title={waiting ? `Reigning drivers' champion · ${cur.season}` : cur.champion ? "Drivers' champion" : "Drivers' championship leader"}>
             <div className="flex items-center gap-4">
-              <DriverAvatar driverId={cur.champion.driver_id} size={64} color={teamColor(dims, cur.champion.team_id)} />
-              <div>
+              <DriverAvatar driverId={driver.driver_id} size={64} color={teamColor(dims, driver.team_id)} />
+              <div className="min-w-0">
                 <div className="flex items-center gap-2 text-lg font-semibold">
-                  <Flag iso2={cur.champion.country} />
-                  {cur.champion.name}
+                  <Flag iso2={driver.country} />
+                  {driver.name}
                 </div>
                 <div className="mt-1 flex items-center gap-2 text-sm text-muted">
-                  <TeamLogo teamId={cur.champion.team_id} size={18} />
-                  {teamName(dims, cur.champion.team_id)}
+                  <TeamLogo teamId={driver.team_id} size={18} />
+                  {teamName(dims, driver.team_id)}
                 </div>
                 <div className="num mt-1 text-sm">
-                  {pts(cur.champion.points)} pts · {cur.champion.wins} wins
+                  {pts(driver.points)} pts · {driver.wins} wins
                 </div>
               </div>
             </div>
           </Panel>
         )}
-        {cur.champion_team && (
-          <Panel title="Constructors' champion">
+        {team && (
+          <Panel title={waiting ? `Reigning constructors' champion · ${cur.season}` : cur.champion_team ? "Constructors' champion" : "Constructors' championship leader"}>
             <div className="flex items-center gap-4">
-              <TeamLogo teamId={cur.champion_team.team_id} size={64} />
-              <div>
-                <div className="text-lg font-semibold">{cur.champion_team.name}</div>
+              <TeamLogo teamId={team.team_id} size={64} />
+              <div className="min-w-0">
+                <div className="text-lg font-semibold">{team.name}</div>
                 <div className="num mt-1 text-sm">
-                  {pts(cur.champion_team.points)} pts · {cur.champion_team.wins} wins
+                  {pts(team.points)} pts · {team.wins} wins
                 </div>
               </div>
             </div>
           </Panel>
         )}
-        {cur.last_race && <LastRace cur={cur} />}
+        {!waiting && cur.last_race && <LastRace cur={cur} />}
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <Panel
-          title="Standings"
-          right={
-            <Segmented
-              value={tab}
-              onChange={setTab}
-              options={[
-                { value: 'drivers', label: 'Drivers' },
-                { value: 'constructors', label: 'Constructors' },
-              ]}
-            />
-          }
-        >
-          {tab === 'drivers' ? <DriversTable cur={cur} dims={dims} /> : <TeamsTable cur={cur} />}
+      {waiting ? (
+        <Panel title={`${season} standings`} className="mt-4">
+          <p className="text-sm text-muted">
+            No Grand Prix result yet. The final {cur.season} tables stay in <Link className="text-accent hover:underline" to="/races">Races</Link> and{' '}
+            <Link className="text-accent hover:underline" to="/history">History</Link>.
+          </p>
         </Panel>
-        <Progression cur={cur} dims={dims} mode={tab} />
-      </div>
+      ) : (
+        <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <Panel
+            title="Standings"
+            right={
+              <Segmented
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: 'drivers', label: 'Drivers' },
+                  { value: 'constructors', label: 'Constructors' },
+                ]}
+              />
+            }
+          >
+            {tab === 'drivers' ? <DriversTable cur={cur} dims={dims} /> : <TeamsTable cur={cur} />}
+          </Panel>
+          <Progression cur={cur} dims={dims} mode={tab} />
+        </div>
+      )}
 
-      <NextRace cur={cur} />
+      {shown ? (
+        <div ref={calendarRef}>
+          <SeasonCalendar season={shown} resultsRounds={shown.season === cur.season ? cur.rounds_done : 0} />
+        </div>
+      ) : (
+        <NextRace cur={cur} />
+      )}
     </>
   );
 }

@@ -95,7 +95,29 @@ export interface RegEdition {
 }
 export interface RegsIndex { generated_at: string; source: string; editions: RegEdition[] }
 
+/** Race weekends of this season and the next (hot/calendar.json, built from OpenF1). All timestamps are UTC. */
+export interface CalendarSession { code: string; name: string; start: string; end: string }
+export interface CalendarEvent {
+  /** Null for a cancelled event. */
+  round: number | null; name: string; circuit_id: string | null; circuit: string | null; place: string | null;
+  country: string | null; utc_offset_min: number | null; start: string; end: string;
+  sprint: boolean; cancelled: boolean;
+  /** First time on the calendar / back after at least one season away. */
+  new: boolean; returns: boolean;
+  sessions: CalendarSession[];
+  last_winner: { year: number; driver_id: string; name: string; code: string; team_id: string } | null;
+}
+export interface CalendarSeason {
+  season: number;
+  /** False while Formula 1 has published the days but not the session times (the hours are placeholders). */
+  times_confirmed: boolean;
+  events: CalendarEvent[];
+  testing: { name: string; circuit: string | null; country: string | null; start: string; end: string }[];
+}
+export interface Calendar { source: string; generated_at: string; seasons: CalendarSeason[] }
+
 export const getCurrent = () => fetchJson<Current>('hot/current.json');
+export const getCalendar = () => fetchJson<Calendar>('hot/calendar.json');
 export const getRegs = () => fetchJson<RegsIndex>('regs/editions.json');
 export const getFia = (year: number) => fetchJson<FiaYear>(`fia/${year}.json`);
 export const getManifest = () => fetchJson<Manifest>('manifest.json');

@@ -51,3 +51,7 @@ export const ago = (iso: string): string => {
   if (mins < 60 * 48) return `${Math.round(mins / 60)} h ago`;
   return `${Math.round(mins / 1440)} days ago`;
 };
+
+/** f1db circuit types in plain words (a "race" track is a permanent circuit). */
+const CIRCUIT_TYPES: Record<string, string> = { RACE: 'Permanent', STREET: 'Street', ROAD: 'Road' };
+export const circuitType = (type: string | null | undefined): string => CIRCUIT_TYPES[type ?? ''] ?? type ?? '–';
