@@ -1,12 +1,12 @@
 ﻿// Circuits: a gallery of every circuit in the data, and a page per circuit with its layout and history.
-import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useLayoutEffect, useMemo, useState, type MouseEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { TrackOutline } from '../charts/TrackOutline';
 import { ChartCard } from '../components/ChartCard';
 import { EChart } from '../components/EChart';
 import { baseOption, useOption } from '../components/chartHelpers';
 import { Flag, TeamLogo } from '../components/badges';
-import { Empty, ErrorBox, PageHeader, Panel, Segmented, Spinner, useAsync } from '../components/ui';
+import { Empty, ErrorBox, PageHeader, Panel, riseAt, Segmented, Spinner, useAsync } from '../components/ui';
 import { getManifest, getTrack, type Track } from '../data/api';
 import { driverName, teamColor, useDims } from '../data/dims';
 import { ident, sql, sqlLabLink } from '../data/views';
@@ -23,7 +23,34 @@ interface CircuitRow {
   length_km: number | null; turns: number | null; races_held: number | null; first_year: number | null; last_year: number | null;
 }
 
+// What the gallery already has when a card is clicked, so the circuit page can show it before its own data arrives.
+const outlines = new Map<string, Track>();
+let opening: CircuitRow | null = null;
+/** Tells the running transition that the circuit page is on screen. */
+let arrived: (() => void) | null = null;
+
+/** Opens a circuit by letting its card grow into the page. Without browser support the link just works as usual. */
+function useCardTransition() {
+  const navigate = useNavigate();
+  return (event: MouseEvent<HTMLAnchorElement>, row: CircuitRow) => {
+    opening = row;
+    const modified = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (modified || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    event.preventDefault();
+    event.currentTarget.style.viewTransitionName = 'circuit-card';
+    document.startViewTransition(
+      () =>
+        new Promise<void>((done) => {
+          arrived = done;
+          setTimeout(done, 600); // never leave the screen frozen
+          void navigate(`/circuits/${row.circuit_id}`);
+        }),
+    );
+  };
+}
+
 function Gallery() {
+  const openCard = useCardTransition();
   const [type, setType] = useState<'ALL' | 'RACE' | 'STREET' | 'ROAD'>('ALL');
   const [onlyRecent, setOnlyRecent] = useState(true);
   const [q, setQ] = useState('');
@@ -66,7 +93,7 @@ FROM circuits c LEFT JOIN races r ON r.circuit_id = c.circuit_id GROUP BY ALL OR
               onChange={setType}
               options={[{ value: 'ALL', label: 'All' }, { value: 'RACE', label: 'Permanent' }, { value: 'STREET', label: 'Street' }, { value: 'ROAD', label: 'Road' }]}
             />
-            <label className="inline-flex items-center gap-1.5 text-xs text-muted">
+            <label className="inline-flex items-center gap-1.5 text-xs text-muted pointer-coarse:py-2">
               <input type="checkbox" checked={onlyRecent} onChange={(e) => setOnlyRecent(e.target.checked)} className="accent-[var(--accent)]" />
               Used in the last 5 seasons
             </label>
@@ -77,8 +104,14 @@ FROM circuits c LEFT JOIN races r ON r.circuit_id = c.circuit_id GROUP BY ALL OR
       {error ? <ErrorBox error={error} /> : null}
       {data && rows.length === 0 && <Empty>No circuit matches the filters.</Empty>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {rows.map((c) => (
-          <Link key={c.circuit_id} to={`/circuits/${c.circuit_id}`} className="group rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent">
+        {rows.map((c, i) => (
+          <Link
+            key={c.circuit_id}
+            to={`/circuits/${c.circuit_id}`}
+            onClick={(e) => openCard(e, c)}
+            style={riseAt(i)}
+            className="rise press group rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent"
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 font-medium group-hover:text-accent">
@@ -116,6 +149,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 function GalleryThumb({ id }: { id: string }) {
   const { data } = useAsync(() => getTrack(id), [id]);
+  if (data) outlines.set(id, data);
   return data ? <TrackOutline track={data} className="h-28 w-full" /> : null;
 }
 
@@ -149,7 +183,13 @@ QUALIFY row_number() OVER (PARTITION BY r.race_id, w.driver_id ORDER BY f.driver
 ORDER BY r.year DESC`;
   const hist = useAsync(() => sql<HistRow>(histSql), [id]);
 
-  if (info.loading) return <Spinner />;
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    arrived?.();
+    arrived = null;
+  }, [id]);
+
+  if (info.loading) return opening?.circuit_id === id ? <Arriving row={opening} /> : <Spinner />;
   if (info.error) return <ErrorBox error={info.error} />;
   const c = info.data;
   if (!c) {
@@ -241,6 +281,26 @@ ORDER BY r.year DESC`;
           </table>
         </div>
       </Panel>
+    </>
+  );
+}
+
+/** The top of a circuit page, drawn from what the clicked card knew: it is what the card grows into. */
+function Arriving({ row }: { row: CircuitRow }) {
+  const outline = outlines.get(row.circuit_id);
+  return (
+    <>
+      <PageHeader title={row.name} subtitle={<span className="flex items-center gap-1.5"><Flag iso2={row.iso} /> {row.full_name ?? row.name}</span>} />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div style={{ viewTransitionName: 'circuit-card' }}>
+          <ChartCard id="circuit_map">
+            {outline ? <TrackOutline track={outline} detail className="mx-auto block h-[420px] w-full" /> : <div className="h-[420px]" />}
+          </ChartCard>
+        </div>
+        <Panel title="Facts">
+          <Spinner />
+        </Panel>
+      </div>
     </>
   );
 }

@@ -1,7 +1,7 @@
 // SQL Lab: run DuckDB SQL in the browser over every published Parquet file.
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ErrorBox, PageHeader, Panel, Spinner, useAsync } from '../components/ui';
+import { DoneMark, ErrorBox, PageHeader, Panel, Spinner, useAsync } from '../components/ui';
 import { getManifest } from '../data/api';
 import { query } from '../data/duck';
 import { ensureViews, VIEWS } from '../data/views';
@@ -18,7 +18,7 @@ export default function QueryLab() {
   const [params, setParams] = useSearchParams();
   const initial = params.get('q') ?? SAVED[0].sql;
   const [sql, setSql] = useState(initial);
-  const [result, setResult] = useState<{ rows: Record<string, unknown>[]; ms: number } | null>(null);
+  const [result, setResult] = useState<{ rows: Record<string, unknown>[]; ms: number; run: number } | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [running, setRunning] = useState(false);
   const ready = useAsync(ensureViews, []);
@@ -30,7 +30,7 @@ export default function QueryLab() {
     const t0 = performance.now();
     try {
       const rows = await query(sql);
-      setResult({ rows, ms: performance.now() - t0 });
+      setResult({ rows, ms: performance.now() - t0, run: t0 });
       setParams({ q: sql }, { replace: true });
     } catch (e) {
       setError(e);
@@ -65,11 +65,17 @@ export default function QueryLab() {
               onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void run(); } }}
               className="num w-full rounded-lg border border-line bg-bg p-3 font-mono text-[13px]" aria-label="SQL query" />
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => void run()} disabled={running || ready.loading} className="rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+              <button type="button" onClick={() => void run()} disabled={running || ready.loading} className="rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50 pointer-coarse:py-2.5">
                 {running ? 'Running…' : 'Run'}
               </button>
-              <button type="button" onClick={download} disabled={!result} className="rounded-md border border-line px-3 py-1.5 text-sm text-muted hover:text-fg disabled:opacity-40">Download CSV</button>
-              {result && <span className="text-xs text-muted">{result.rows.length.toLocaleString()} rows · {result.ms.toFixed(0)} ms</span>}
+              <button type="button" onClick={download} disabled={!result} className="rounded-md border border-line px-3 py-1.5 text-sm text-muted hover:text-fg disabled:opacity-40 pointer-coarse:py-2.5">Download CSV</button>
+              {result && (
+                <span role="status" className="flex items-center gap-1.5 text-xs text-muted">
+                  {/* A new key for each run, so the tick draws itself again. */}
+                  {!running && !error && <DoneMark key={result.run} size={18} />}
+                  {result.rows.length.toLocaleString()} rows · {result.ms.toFixed(0)} ms
+                </span>
+              )}
             </div>
           </Panel>
           {ready.loading && <Spinner label="Starting the SQL engine (first time only)…" />}

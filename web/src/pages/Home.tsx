@@ -59,7 +59,10 @@ function Championship({ cur, calendar }: { cur: Current; calendar: Calendar | nu
 
       <div className={`grid grid-cols-1 gap-4 ${waiting ? 'lg:grid-cols-2' : 'lg:grid-cols-3'}`}>
         {driver && (
-          <Panel title={waiting ? `Reigning drivers' champion · ${cur.season}` : cur.champion ? "Drivers' champion" : "Drivers' championship leader"}>
+          <Panel
+            title={`★ ${waiting ? `Reigning drivers' champion · ${cur.season}` : cur.champion ? "Drivers' champion" : "Drivers' championship leader"}`}
+            glow={teamColor(dims, driver.team_id)}
+          >
             <div className="flex items-center gap-4">
               <DriverAvatar driverId={driver.driver_id} size={64} color={teamColor(dims, driver.team_id)} />
               <div className="min-w-0">
@@ -78,7 +81,10 @@ function Championship({ cur, calendar }: { cur: Current; calendar: Calendar | nu
           </Panel>
         )}
         {team && (
-          <Panel title={waiting ? `Reigning constructors' champion · ${cur.season}` : cur.champion_team ? "Constructors' champion" : "Constructors' championship leader"}>
+          <Panel
+            title={`★ ${waiting ? `Reigning constructors' champion · ${cur.season}` : cur.champion_team ? "Constructors' champion" : "Constructors' championship leader"}`}
+            glow={teamColor(dims, team.team_id)}
+          >
             <div className="flex items-center gap-4">
               <TeamMark teamId={team.team_id} size={72} />
               <div className="min-w-0">
@@ -147,7 +153,7 @@ function DriversTable({ cur, dims }: { cur: Current; dims: Dims }) {
         </thead>
         <tbody>
           {cur.drivers.map((d) => (
-            <tr key={d.driver_id} className="border-t border-line">
+            <tr key={d.driver_id} className={`border-t border-line ${d.pos === 1 ? 'bg-accent/10' : ''}`}>
               <td className="num py-1.5 text-muted">{d.pos}</td>
               <td>
                 <span className="flex items-center gap-2">
@@ -189,7 +195,7 @@ function TeamsTable({ cur }: { cur: Current }) {
         </thead>
         <tbody>
           {cur.constructors.map((t) => (
-            <tr key={t.team_id} className="border-t border-line">
+            <tr key={t.team_id} className={`border-t border-line ${t.pos === 1 ? 'bg-accent/10' : ''}`}>
               <td className="num py-1.5 text-muted">{t.pos}</td>
               <td>
                 <span className="flex items-center font-medium">

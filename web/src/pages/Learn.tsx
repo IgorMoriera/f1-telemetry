@@ -35,7 +35,7 @@ export default function Learn() {
             type="button"
             aria-pressed={topic === t.id}
             onClick={() => setTopic(t.id)}
-            className={`rounded-full border px-3 py-1 text-xs ${topic === t.id ? 'border-accent bg-accent text-white' : 'border-line bg-panel2 text-muted hover:text-fg'}`}
+            className={`rounded-full border px-3 py-1 text-xs pointer-coarse:py-2 ${topic === t.id ? 'border-accent bg-accent text-white' : 'border-line bg-panel2 text-muted hover:text-fg'}`}
           >
             {t.title}
           </button>
@@ -48,7 +48,7 @@ export default function Learn() {
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((a) => (
             <li key={a.slug}>
-              <Link to={`/learn/${a.slug}`} className="flex h-full flex-col rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent">
+              <Link to={`/learn/${a.slug}`} className="press flex h-full flex-col rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent">
                 <span className="text-[11px] font-medium uppercase tracking-wide text-accent">{TOPICS.find((t) => t.id === a.topic)?.title}</span>
                 <span className="mt-1 text-base font-semibold leading-snug">{a.title}</span>
                 <span className="mt-2 flex-1 text-sm text-muted">{a.summary}</span>

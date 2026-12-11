@@ -22,7 +22,10 @@ export function NextUp({ season, onShowCalendar }: { season: CalendarSeason; onS
     : atTrack(session.start, event.utc_offset_min).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
   return (
-    <section className="mb-4 min-w-0 rounded-xl border border-line border-l-4 border-l-accent bg-panel p-4 sm:p-5" aria-label="Next race weekend">
+    <section
+      className="mb-4 min-w-0 rounded-xl border border-accent/70 border-l-4 border-l-accent bg-panel bg-linear-to-r from-accent/25 via-accent/5 to-transparent p-4 shadow-[0_0_32px_-14px_var(--accent)] sm:p-5"
+      aria-label="Next race weekend"
+    >
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
         <div className="min-w-0">
           <div className="text-xs font-semibold uppercase tracking-wider text-accent">
@@ -62,7 +65,7 @@ export function NextUp({ season, onShowCalendar }: { season: CalendarSeason; onS
 
         <div className="ml-auto flex items-center gap-4">
           <TrackThumb circuitId={event.circuit_id} className="h-24 w-36" />
-          <button type="button" onClick={onShowCalendar} className="whitespace-nowrap rounded-md border border-line px-3 py-1.5 text-xs font-medium text-muted hover:text-fg">
+          <button type="button" onClick={onShowCalendar} className="whitespace-nowrap rounded-md border border-line px-3 py-1.5 text-xs font-medium text-muted hover:text-fg pointer-coarse:py-2.5">
             Full calendar ↓
           </button>
         </div>

@@ -1,19 +1,21 @@
 // The whole season: one card per weekend with its layout, days and sprint flag. A card opens the session list,
 // the circuit facts and the last winner right below its row.
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CalendarEvent, CalendarSeason } from '../../data/api';
 import { useDims } from '../../data/dims';
 import { circuitType } from '../../lib/format';
 import { atTrack, dateRange, ics, nextEvent, racing } from '../../lib/season';
 import { Flag, TeamMark } from '../badges';
-import { Panel, Segmented } from '../ui';
+import { Panel, riseAt, Segmented, useSeen } from '../ui';
 import { SprintBadge, TrackThumb } from './parts';
 import { useNow } from './useNow';
 
 export function SeasonCalendar({ season, resultsRounds }: { season: CalendarSeason; resultsRounds: number }) {
   const now = useNow(60_000);
   const [open, setOpen] = useState<string | null>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const seen = useSeen(list);
   const events = season.events;
   const next = nextEvent(season, now);
   const sprints = racing(season).filter((e) => e.sprint).length;
@@ -32,7 +34,7 @@ export function SeasonCalendar({ season, resultsRounds }: { season: CalendarSeas
       title={`${season.season} calendar`}
       className="mt-4"
       right={
-        <button type="button" onClick={download} className="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted hover:text-fg">
+        <button type="button" onClick={download} className="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-muted hover:text-fg pointer-coarse:py-2.5">
           Add to my calendar (.ics)
         </button>
       }
@@ -44,20 +46,20 @@ export function SeasonCalendar({ season, resultsRounds }: { season: CalendarSeas
         ))}
         {!season.times_confirmed && '. The days are official; session times are not published yet and will appear here on their own.'}
       </p>
-      <ol className="mt-3 grid grid-flow-row-dense grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6">
-        {events.map((e) => {
+      <ol ref={list} className="mt-3 grid grid-flow-row-dense grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-6">
+        {events.map((e, i) => {
           const key = `${e.start}-${e.name}`;
           const past = Date.parse(e.end) <= now;
           const isNext = e === next;
           const isOpen = open === key;
           return (
             <Fragment key={key}>
-              <li className="min-w-0">
+              <li style={riseAt(i)} className={`min-w-0 ${seen ? 'rise' : 'opacity-0'}`}>
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : key)}
-                  className={`flex h-full w-full flex-col rounded-lg border p-2.5 text-left hover:bg-panel2 ${isOpen || isNext ? 'border-accent' : 'border-line'} ${isOpen ? 'bg-panel2' : ''} ${past || e.cancelled ? 'opacity-60' : ''}`}
+                  className={`flex h-full w-full flex-col rounded-lg border p-2.5 text-left hover:bg-panel2 ${isOpen || isNext ? 'border-accent' : 'border-line'} ${isOpen ? 'bg-panel2' : isNext ? 'bg-accent/15 ring-2 ring-accent' : ''} ${past || e.cancelled ? 'opacity-60' : ''}`}
                 >
                   <span className="flex flex-wrap items-center gap-1.5 text-xs">
                     <span className="num text-muted">{e.round ? `R${e.round}` : '—'}</span>
@@ -70,7 +72,7 @@ export function SeasonCalendar({ season, resultsRounds }: { season: CalendarSeas
                   <span className="num text-xs text-muted">{dateRange(e.start, e.end, e.utc_offset_min)}</span>
                   <TrackThumb circuitId={e.circuit_id} className="my-2 h-16 w-full" />
                   <span className="mt-auto flex flex-wrap gap-1 text-[10px] font-semibold uppercase tracking-wide">
-                    {isNext && <span className="text-accent">Next</span>}
+                    {isNext && <span className="rounded bg-accent px-1.5 text-white">Next</span>}
                     {e.cancelled && <span className="text-muted">Cancelled</span>}
                     {past && !e.cancelled && <span className="text-muted">Finished</span>}
                     {e.new && <span className="text-good">New circuit</span>}
@@ -79,7 +81,7 @@ export function SeasonCalendar({ season, resultsRounds }: { season: CalendarSeas
                 </button>
               </li>
               {isOpen && (
-                <li className="col-span-full min-w-0">
+                <li className="rise col-span-full min-w-0">
                   <EventDetail season={season} event={e} hasResults={past && !e.cancelled && e.round != null && e.round <= resultsRounds} />
                 </li>
               )}

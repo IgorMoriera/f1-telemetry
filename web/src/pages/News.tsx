@@ -1,7 +1,7 @@
 // News: what is coming up, and Formula 1 headlines that open on the publisher's own site (see docs/news.md).
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Empty, PageHeader, Panel, Segmented, Spinner, useAsync } from '../components/ui';
+import { Empty, PageHeader, Panel, riseAt, Segmented, Spinner, useAsync } from '../components/ui';
 import { KEY_DATES } from '../content/keyDates';
 import { getCalendar, getNews, type News as NewsDoc } from '../data/api';
 import { comingUp, filterNews, groupByDay, TOPICS, type Topic } from '../lib/news';
@@ -22,8 +22,8 @@ function ComingUp() {
   if (!list.length) return null;
   return (
     <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
-      {list.slice(0, 3).map((e) => (
-        <div key={e.name} className="rounded-xl border border-line border-l-4 border-l-accent bg-panel px-3 py-2 sm:px-4 sm:py-3">
+      {list.slice(0, 3).map((e, i) => (
+        <div key={e.name} style={riseAt(i)} className="rise rounded-xl border border-line border-l-4 border-l-accent bg-panel px-3 py-2 sm:px-4 sm:py-3">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-base font-semibold sm:text-lg">{e.when}</span>
             <span className="num shrink-0 text-xs text-muted">{e.days === 0 ? 'on now' : e.days === 1 ? 'tomorrow' : `in ${e.days} days`}</span>
@@ -46,6 +46,7 @@ function Headlines({ news }: { news: NewsDoc }) {
   const source = news.sources.find((s) => s.id === params.get('source'))?.id ?? 'all';
   const names = Object.fromEntries(news.sources.map((s) => [s.id, s.name]));
   const found = filterNews(news.items, topic, source);
+  const visible = found.slice(0, shown);
 
   const pick = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -62,12 +63,13 @@ function Headlines({ news }: { news: NewsDoc }) {
         <Segmented value={source} onChange={(v) => pick('source', v)} options={[{ value: 'all', label: 'All sources' }, ...news.sources.map((s) => ({ value: s.id, label: s.name }))]} />
       </div>
       {found.length === 0 && <Empty>No headline matches this filter right now.</Empty>}
-      {groupByDay(found.slice(0, shown), now).map((group) => (
+      {groupByDay(visible, now).map((group) => (
         <section key={group.label} className="mb-4">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{group.label}</h2>
           <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
             {group.items.map((i) => (
-              <li key={i.url}>
+              // Counted over the whole page, and from zero again for each batch that "Show more" adds.
+              <li key={i.url} style={riseAt(visible.indexOf(i) % PAGE)} className="rise">
                 <a href={i.url} target="_blank" rel="noreferrer" className="group block px-4 py-3 hover:bg-panel2">
                   <div className="flex items-center gap-2 text-xs text-muted">
                     <span className="rounded border border-line px-1.5 py-px font-semibold text-fg">{names[i.source] ?? i.source}</span>
@@ -82,7 +84,7 @@ function Headlines({ news }: { news: NewsDoc }) {
         </section>
       ))}
       {found.length > shown && (
-        <button type="button" onClick={() => setShown(shown + PAGE)} className="w-full rounded-lg border border-line bg-panel py-2 text-sm font-medium hover:bg-panel2">
+        <button type="button" onClick={() => setShown(shown + PAGE)} className="w-full rounded-lg border border-line bg-panel py-2 text-sm font-medium hover:bg-panel2 pointer-coarse:py-3">
           Show more ({found.length - shown})
         </button>
       )}

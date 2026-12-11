@@ -41,6 +41,9 @@ html.light {
   --color-warn: var(--warn);
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  /* Movement (see docs/motion.md): `smooth` starts fast and brakes gently, `spring` goes slightly past and comes back. */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 html,
@@ -63,8 +66,103 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
   }
+}
+
+/* Anything pressable sinks a little the moment it is pressed. In a layer, below utilities. */
+@layer base {
+  button:not(:disabled),
+  .press {
+    transition: scale 0.12s var(--ease-smooth);
+  }
+  button:not(:disabled):active,
+  .press:active {
+    scale: 0.96;
+  }
+}
+
+/* Entrances. Each one only describes where it starts: afterwards the element keeps its own styles. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes grow-in {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide-in-left {
+  from {
+    translate: -100% 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    scale: 0.4;
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes ring-out {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2;
+  }
+}
+@layer components {
+  /* One after another: set --i to the position in the list (the wait stops growing after the 12th). */
+  .rise {
+    animation: rise-in 0.32s var(--ease-smooth) backwards;
+    animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+  }
+  /* Grows out of the point set as transform-origin. */
+  .grow-in {
+    animation: grow-in 0.24s var(--ease-smooth) backwards;
+  }
+  .fade-in {
+    animation: fade-in 0.2s ease backwards;
+  }
+  .slide-in-left {
+    animation: slide-in-left 0.26s var(--ease-smooth) backwards;
+  }
+  /* The "done" tick. */
+  .done-pop {
+    animation: pop-in 0.32s var(--ease-spring) backwards;
+  }
+  .done-line {
+    stroke-dasharray: 1;
+    animation: draw-line 0.3s 0.15s var(--ease-smooth) backwards;
+  }
+  .done-ring {
+    animation: ring-out 0.55s 0.12s ease-out both;
+  }
+}
+
+/* A circuit card growing into its page (View Transitions API). Clicks keep working while it moves. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.36s;
+  animation-timing-function: var(--ease-smooth);
 }
 ::-webkit-scrollbar {
   height: 10px;

@@ -1,11 +1,11 @@
 // A single Learn article: table of contents, the content blocks, the documents it cites and related reading.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ARTICLES, getArticle, headings, topicTitle } from '../content/learn';
 import { SOURCES } from '../content/learn/sources';
 import { walkBlocks } from '../content/learn/types';
 import { Blocks } from '../learn/Prose';
-import { Empty } from '../components/ui';
+import { DoneMark, Empty, useSeen } from '../components/ui';
 
 /** Highlights the heading the reader is currently on. */
 function useActiveHeading(ids: string[]): string | undefined {
@@ -28,6 +28,25 @@ function useActiveHeading(ids: string[]): string | undefined {
     return () => obs.disconnect();
   }, [ids]);
   return active;
+}
+
+/** The end of the article: a tick when the reader gets there, and where to go next. */
+function Finished({ next }: { next?: { slug: string; title: string } }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useSeen(ref);
+  return (
+    <div ref={ref} className="mt-10 flex items-center gap-4 rounded-xl border border-good/50 bg-good/10 p-4">
+      <span className="grid h-10 w-10 shrink-0 place-items-center">{seen && <DoneMark size={36} />}</span>
+      <div className="min-w-0">
+        <div className="text-sm font-semibold">You made it to the end</div>
+        {next && (
+          <Link to={`/learn/${next.slug}`} className="text-sm text-accent hover:underline">
+            Next: {next.title} →
+          </Link>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function LearnArticle() {
@@ -80,6 +99,7 @@ export default function LearnArticle() {
           <span>{docs.length > 0 ? 'Checked against the PDFs' : 'Checked'} on {article.checked}</span>
         </div>
         <Blocks blocks={article.blocks} />
+        <Finished key={article.slug} next={related[0]} />
 
         {docs.length > 0 && (
           <section aria-labelledby="sources-title" className="mt-10 rounded-xl border border-line bg-panel p-4">
