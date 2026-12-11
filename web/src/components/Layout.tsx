@@ -11,6 +11,7 @@ const NAV: { title?: string; items: { to: string; label: string; icon: string }[
     items: [
       { to: '/', label: 'Home', icon: '◉' },
       { to: '/news', label: 'News', icon: '≣' },
+      { to: '/stats', label: 'Statistics', icon: 'Σ' },
     ],
   },
   {

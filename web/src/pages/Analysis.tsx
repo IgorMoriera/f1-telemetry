@@ -17,7 +17,7 @@ import { useDims } from '../data/dims';
 import { getSessions, loadSession, loadTelemetry, telemetryLapIndex, type LapRow, type SessionData, type SessionInfo } from '../data/session';
 import { lapTime } from '../lib/format';
 import { driverStyles } from '../lib/styles';
-import type { LapTel } from '../lib/telemetry';
+import { lineUp, type LapTel } from '../lib/telemetry';
 
 const TYPE_LABEL: Record<string, string> = { FP1: 'Practice 1', FP2: 'Practice 2', FP3: 'Practice 3', SQ: 'Sprint qualifying', S: 'Sprint', Q: 'Qualifying', R: 'Race' };
 const TYPE_ORDER = ['FP1', 'FP2', 'FP3', 'SQ', 'S', 'Q', 'R'];
@@ -173,7 +173,14 @@ function Loaded({
     set({ d: next.join(','), l: null });
   };
 
-  const tel = useAsync<LapTel[]>(() => (session.p ? loadTelemetry(session.p, keys.filter((k) => withTel.has(k))) : Promise.resolve([])), [session.p, keys.join('|'), withTel.size]);
+  const tel = useAsync<LapTel[]>(async () => {
+    const wanted = keys.filter((k) => withTel.has(k));
+    if (!session.p || !wanted.length) return [];
+    // The best lap of every driver comes along as a yardstick, so a badly cut lap can be spotted and fixed.
+    const yardstick = bestLaps(d.laps, [...new Set(d.laps.map((l) => l.driver))], withTel);
+    const loaded = await loadTelemetry(session.p, [...new Set([...wanted, ...yardstick])]);
+    return lineUp(loaded.filter((l) => wanted.includes(l.key)), loaded.filter((l) => yardstick.includes(l.key)));
+  }, [session.p, keys.join('|'), withTel.size]);
   const [cursor, setCursor] = useState<number | null>(null);
   const totalLaps = useMemo(() => Math.max(0, ...d.laps.map((l) => l.lap)), [d.laps]);
   const lapsOfSelected = useMemo(() => d.laps.filter((l) => selected.includes(l.driver)), [d.laps, selected]);

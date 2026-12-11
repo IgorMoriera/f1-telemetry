@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { HF_DATASET_URL, REPO_URL } from '../config';
-import { PageHeader, Panel } from '../components/ui';
+import { ErrorBox, PageHeader, Panel, Spinner, useAsync } from '../components/ui';
+import { archiveCredits } from '../data/archivePhotos';
+import { useDims } from '../data/dims';
 
 const CREDITS: { name: string; url: string; what: string; license: string }[] = [
   { name: 'OpenF1', url: 'https://openf1.org', what: 'Laps, stints, pit stops, weather, race control and car telemetry (2023 onwards)', license: 'Free historical API, unofficial' },
@@ -59,6 +62,41 @@ export default function About() {
           described on the Data page.
         </p>
       </Panel>
+      <ArchiveCredits />
     </>
+  );
+}
+
+/** Who took the archive portraits of past drivers, and under which licence. Read only when the list is opened. */
+function ArchiveCredits() {
+  const dims = useDims();
+  const [open, setOpen] = useState(false);
+  const credits = useAsync(() => (open ? archiveCredits() : Promise.resolve(null)), [open]);
+  const rows = (credits.data ?? []).map((c) => ({ ...c, name: dims.drivers[c.driverId]?.n ?? c.driverId })).sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <Panel title="Archive portraits" className="mt-4">
+      <p className="text-sm leading-relaxed text-muted">
+        Drivers from before the official photo feed are shown in black and white with a picture from Wikimedia Commons, linked from
+        there and not copied. Each one has its own free licence; the author and licence are below and in the tooltip of the photo.
+        A driver with no free picture shows the three-letter code instead.
+      </p>
+      <details className="mt-3 text-sm" onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary className="cursor-pointer text-accent hover:underline">{rows.length ? `Credits for ${rows.length} portraits` : 'Show the credits'}</summary>
+        {credits.error ? <ErrorBox error={credits.error} /> : credits.loading ? <Spinner /> : (
+          <table className="mt-2 w-full text-xs">
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.driverId} className="border-t border-line">
+                  <td className="py-1.5 pr-3 font-medium">{r.name}</td>
+                  <td className="pr-3 text-muted">{r.photo.author || 'Unknown author'}</td>
+                  <td className="pr-3 text-muted">{r.photo.licence}</td>
+                  <td className="text-right"><a className="text-accent hover:underline" href={r.photo.page} rel="noreferrer">Commons</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </details>
+    </Panel>
   );
 }

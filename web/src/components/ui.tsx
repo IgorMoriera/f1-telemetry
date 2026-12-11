@@ -1,5 +1,6 @@
 // Small shared UI pieces: selects, segmented switch, loading/error states, page header, panel.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useHelp } from './Help';
 
 /** Style for an item with the `rise` class: its position in the list, so the items appear one after another. */
 export const riseAt = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -67,7 +68,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
 }
 
 export function Panel({
-  title, children, className = '', right, glow,
+  title, children, className = '', right, glow, info,
 }: {
   title?: string;
   children: ReactNode;
@@ -75,7 +76,10 @@ export function Panel({
   right?: ReactNode;
   /** A colour that sets this panel apart from its neighbours. */
   glow?: string;
+  /** Id in content/charts.ts: adds the "i" button. Every table or ranking that has to be interpreted gets one. */
+  info?: string;
 }) {
+  const help = useHelp(info);
   return (
     <section
       className={`rounded-xl border border-line bg-panel ${className}`}
@@ -87,10 +91,14 @@ export function Panel({
     >
       {(title || right) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-          <h2 className="text-sm font-semibold">{title}</h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-sm font-semibold">{title}</h2>
+            {help.button}
+          </div>
           {right}
         </header>
       )}
+      {help.body}
       <div className="p-4">{children}</div>
     </section>
   );

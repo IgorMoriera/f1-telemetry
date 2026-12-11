@@ -17,7 +17,7 @@ describe('menu', () => {
   it('keeps every page, in named groups', () => {
     open(false);
     const hrefs = within(menu()).getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(new Set(hrefs).size).toBe(15);
+    expect(new Set(hrefs).size).toBe(16);
     for (const name of ['Season', 'Explore', 'Rules', 'Tools']) expect(within(menu()).getByRole('group', { name })).toBeTruthy();
   });
 

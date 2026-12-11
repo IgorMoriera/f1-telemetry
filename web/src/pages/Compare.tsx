@@ -199,7 +199,7 @@ function Result({ rows, a, b, dims, text }: { rows: Row[]; a: string; b: string;
         {cards.map(({ title, s }) => {
           const w = wilson(s.a, s.n);
           return (
-            <Panel key={title} title={`${title}: who was ahead?`}>
+            <Panel key={title} title={`${title}: who was ahead?`} info="h2h_duels">
               <div className="flex items-end justify-between gap-2">
                 <div>
                   <div className="num text-3xl font-semibold" style={{ color: colA }}>{s.a}</div>
@@ -238,7 +238,7 @@ function Result({ rows, a, b, dims, text }: { rows: Row[]; a: string; b: string;
         </ChartCard>
       </div>
 
-      <Panel title="Season by season">
+      <Panel title="Season by season" info="h2h_seasons">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs text-muted">

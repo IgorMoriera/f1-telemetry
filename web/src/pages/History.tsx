@@ -402,7 +402,7 @@ function Elo(e: Era) {
       <ChartCard id="h_elo" footer={<span>Computed in your browser from <Link className="text-accent hover:underline" to={sqlLabLink(eloSql)}>this query</Link>.</span>}>
         {loading ? <Spinner label="Rating every race since 1950…" /> : error ? <ErrorBox error={error} /> : option ? <EChart option={option} height={380} /> : <Empty>Not enough races in this era.</Empty>}
       </ChartCard>
-      <Panel title="Highest ratings in this era">
+      <Panel title="Highest ratings in this era" info="h_elo_table">
         {!view ? <Spinner /> : (
           <table className="w-full text-sm">
             <thead className="text-xs text-muted"><tr className="text-left"><th className="w-6 py-1.5">#</th><th>Driver</th><th className="num text-right">Peak</th><th className="num text-right">When</th><th className="num text-right">Races</th></tr></thead>

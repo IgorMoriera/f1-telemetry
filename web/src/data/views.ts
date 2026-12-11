@@ -7,6 +7,7 @@ export const VIEWS: Record<string, string> = {
   teams: 'dim/teams.parquet',
   circuits: 'dim/circuits.parquet',
   races: 'dim/races.parquet',
+  countries: 'dim/countries.parquet',
   results: 'history/results.parquet',
   qualifying: 'history/qualifying.parquet',
   grid: 'history/grid.parquet',

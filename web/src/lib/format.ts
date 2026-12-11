@@ -34,6 +34,17 @@ export const secs = (ms: number | null | undefined, digits = 3): string =>
 
 export const pts = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(1));
 
+/** Age on a given day, counted the way people say it: "18 years, 228 days". Both dates are "YYYY-MM-DD". */
+export function exactAge(born: string, on: string): string {
+  const b = new Date(`${born}T00:00:00Z`);
+  const d = new Date(`${on}T00:00:00Z`);
+  const birthday = (year: number) => Date.UTC(year, b.getUTCMonth(), b.getUTCDate());
+  let years = d.getUTCFullYear() - b.getUTCFullYear();
+  if (birthday(b.getUTCFullYear() + years) > d.getTime()) years--;
+  const days = Math.round((d.getTime() - birthday(b.getUTCFullYear() + years)) / 86_400_000);
+  return `${years} years, ${days} days`;
+}
+
 /** Compact number formatting: 1.2 MB, 340 KB. */
 export function bytes(n: number): string {
   if (n >= 1e9) return `${(n / 1e9).toFixed(2)} GB`;

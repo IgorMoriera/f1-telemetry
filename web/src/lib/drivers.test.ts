@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { driverIdByCode } from './drivers';
+import { driverIdByCode, officialPhoto } from './drivers';
 
 const dims = {
   drivers: {
@@ -35,5 +35,32 @@ describe('driverIdByCode', () => {
 
   it('returns null for an unknown code', () => {
     expect(driverIdByCode(dims, 'ZZZ', 'Nobody')).toBeNull();
+  });
+});
+
+const photo = (slug: string) => `https://media.example.test/content/dam/fom-website/drivers/${slug[0]}/${slug}/x.png.transform/1col/image.png`;
+
+describe('officialPhoto', () => {
+  it('keeps a portrait whose address names the same person', () => {
+    expect(officialPhoto({ n: 'Max Verstappen', h: photo('MAXVER01_Max_Verstappen') })).not.toBeNull();
+    expect(officialPhoto({ n: 'Nico Hülkenberg', h: photo('NICHUL01_Nico_Hulkenberg') })).not.toBeNull();
+    // One name continues the other.
+    expect(officialPhoto({ n: 'Carlos Sainz Jr.', h: photo('CARSAI01_Carlos_Sainz') })).not.toBeNull();
+  });
+
+  it('drops the portrait of a namesake who shares the three-letter code', () => {
+    expect(officialPhoto({ n: 'Jos Verstappen', h: photo('MAXVER01_Max_Verstappen') })).toBeNull();
+    expect(officialPhoto({ n: 'Michael Schumacher', h: photo('MICSCH02_Mick_Schumacher') })).toBeNull();
+    expect(officialPhoto({ n: 'Gilles Villeneuve', h: photo('LANSTR01_Lance_Stroll') })).toBeNull();
+  });
+
+  it('has nothing for a missing address or the text "None"', () => {
+    expect(officialPhoto({ n: 'Max Verstappen' })).toBeNull();
+    expect(officialPhoto({ n: 'Max Verstappen', h: 'None' })).toBeNull();
+    expect(officialPhoto(undefined)).toBeNull();
+  });
+
+  it('keeps an address that names nobody, since there is nothing to check it against', () => {
+    expect(officialPhoto({ n: 'Lewis Hamilton', h: 'https://example.test/ham.png' })).toBe('https://example.test/ham.png');
   });
 });

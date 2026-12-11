@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bytes, dateLong, delta, hms, lapTime, pts, secs } from './format';
+import { bytes, dateLong, delta, exactAge, hms, lapTime, pts, secs } from './format';
 
 describe('formatting helpers', () => {
   it('formats lap times', () => {
@@ -36,5 +36,12 @@ describe('formatting helpers', () => {
 
   it('formats dates in UTC', () => {
     expect(dateLong('2026-12-06T23:30:00Z')).toBe('6 Dec 2026');
+  });
+});
+
+describe('exactAge', () => {
+  it('counts whole birthdays, then the days since the last one', () => {
+    expect(exactAge('1997-09-30', '2016-05-15')).toBe('18 years, 228 days');
+    expect(exactAge('2000-01-01', '2020-01-01')).toBe('20 years, 0 days');
   });
 });

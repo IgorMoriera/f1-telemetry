@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cornerMetric, deltaSeries, groupRows, indexAt, interp, miniSectors, timeAt, type LapTel } from './telemetry';
+import { alignToCorners, backToTheLine, cornerMetric, deltaSeries, fromTheLine, groupRows, indexAt, interp, lineUp, miniSectors, slowPoints, timeAt, type LapTel } from './telemetry';
 
 /** A 1 km lap on the 10 m grid driven at a constant pace: `msPer10m` milliseconds per grid step. */
 function lap(driver: string, lapNo: number, msPer10m: number, speed = 200): LapTel {
@@ -79,3 +79,93 @@ describe('telemetry helpers', () => {
     expect(cornerMetric(ref, { n: 5, d_m: 500 }, ref).dt).toBeNull(); // no delta against itself
   });
 });
+
+describe('fromTheLine', () => {
+  it('starts the lap on the line and keeps the lap time', () => {
+    // 360 km/h is 100 m/s: a first sample taken 200 ms into the lap was really 20 m past the line.
+    const stored = lap('NOR', 1, 98, 360);
+    stored.t = stored.t.map((t) => t + 200);
+    const fixed = fromTheLine(stored);
+    expect(fixed.t[0]).toBe(0);
+    expect(fixed.t[50]).toBeCloseTo(5000);
+    expect(fixed.t[100]).toBeCloseTo(10000);
+  });
+
+  it('leaves a lap that already starts on the line alone', () => {
+    const l = lap('NOR', 1, 100);
+    expect(fromTheLine(l)).toBe(l);
+  });
+});
+
+describe('alignToCorners', () => {
+  /** A 1 km lap with one slow corner, recorded as being at `apex` metres. */
+  const cornerAt = (apex: number): LapTel => {
+    const l = lap('NOR', 1, 100);
+    return { ...l, speed: l.d.map((x) => 100 + Math.min(200, Math.abs(x - apex) * 2)) };
+  };
+
+  it('finds the corner from the speed', () => {
+    expect(slowPoints(cornerAt(400))).toEqual([400]);
+  });
+
+  it('puts the corner of every lap in the same place and keeps start and end', () => {
+    const [a, b] = alignToCorners([cornerAt(400), cornerAt(480)]);
+    expect(slowPoints(a)).toEqual([440]);
+    expect(slowPoints(b)).toEqual([440]);
+    expect(b.t[0]).toBe(0);
+    expect(b.t[100]).toBe(10000);
+    // The time recorded at the corner moves with it.
+    expect(b.t[44]).toBeCloseTo(4800);
+  });
+});
+
+describe('backToTheLine', () => {
+  /** 1 km at 100 m/s with one slow corner at 500 m; the data begins `late` metres after the line. */
+  const cut = (late: number, mapLate = late): LapTel => {
+    const l = lap('NOR', 1, 100);
+    return {
+      ...l,
+      speed: l.d.map((x) => 360 - Math.max(0, 100 - Math.abs(x + late - 500))),
+      x: l.d.map((x) => (x + mapLate) * 10),
+    };
+  };
+
+  it('moves a lap that begins late back to the line', () => {
+    const [a, b, c] = backToTheLine([cut(0), cut(0), cut(60)]);
+    expect(slowPoints(c, 40)).toEqual(slowPoints(a, 40));
+    expect(b.t[50]).toBe(a.t[50]);
+    // Half a kilometre takes five seconds again, and the lap time is unchanged.
+    expect(c.t[50]).toBeCloseTo(a.t[50], -1);
+    expect(c.t[100]).toBeCloseTo(a.t[100]);
+  });
+
+  it('leaves a lap alone when only its position signal is off', () => {
+    const odd = cut(0, 60);
+    expect(backToTheLine([cut(0), cut(0), odd])[2]).toBe(odd);
+  });
+});
+
+describe('lineUp', () => {
+  const quick = (driver: string, apex: number, pace = 100): LapTel => {
+    const l = lap(driver, 1, pace);
+    return { ...l, speed: l.d.map((x) => 100 + Math.min(200, Math.abs(x - apex) * 2)), x: l.d.map((x) => x * 10) };
+  };
+
+  it('returns the laps asked for, in the same order, with their corners lined up', () => {
+    const [b, a] = lineUp([quick('BBB', 480), quick('AAA', 400)]);
+    expect([b.driver, a.driver]).toEqual(['BBB', 'AAA']);
+    expect(slowPoints(a)).toEqual(slowPoints(b));
+  });
+
+  it('checks a single lap against the yardstick without returning it', () => {
+    const out = lineUp([quick('NOR', 480)], [quick('AAA', 400), quick('BBB', 400)]);
+    expect(out.map((l) => l.driver)).toEqual(['NOR']);
+    expect(slowPoints(out[0])).toEqual([400]);
+  });
+
+  it('leaves the distances of a much slower lap alone', () => {
+    const slow = quick('SC', 480, 200);
+    expect(slowPoints(lineUp([slow], [quick('AAA', 400), quick('BBB', 400)])[0])).toEqual([480]);
+  });
+});
+

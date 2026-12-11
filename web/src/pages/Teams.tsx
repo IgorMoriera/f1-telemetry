@@ -129,7 +129,7 @@ function tint(z: number | null): string | undefined {
 
 function Scorecard({ scored }: { scored: Scored[] }) {
   return (
-    <Panel title="Team Performance Index" right={<span className="text-xs text-muted">0 = average team of the season</span>}>
+    <Panel title="Team Performance Index" info="team_tpi_table" right={<span className="text-xs text-muted">0 = average team of the season</span>}>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-xs text-muted">

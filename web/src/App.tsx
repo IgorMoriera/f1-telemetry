@@ -6,6 +6,7 @@ import Home from './pages/Home';
 
 // Heavy pages (DuckDB, charts) are code-split so the home page stays small.
 const News = lazy(() => import('./pages/News'));
+const Stats = lazy(() => import('./pages/stats/Stats'));
 const Analysis = lazy(() => import('./pages/Analysis'));
 const Compare = lazy(() => import('./pages/Compare'));
 const Teams = lazy(() => import('./pages/Teams'));
@@ -29,6 +30,8 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="news" element={<News />} />
+          <Route path="stats" element={<Stats />} />
+          <Route path="stats/:section" element={<Stats />} />
           <Route path="analysis" element={<Analysis />} />
           <Route path="compare" element={<Compare />} />
           <Route path="teams" element={<Teams />} />

@@ -1,5 +1,5 @@
 // Minimal React wrapper around Apache ECharts (canvas renderer, tree-shaken).
-import { BarChart, CustomChart, LineChart, RadarChart, ScatterChart, HeatmapChart } from 'echarts/charts';
+import { BarChart, BoxplotChart, CustomChart, LineChart, RadarChart, ScatterChart, HeatmapChart, TreemapChart } from 'echarts/charts';
 import {
   AxisPointerComponent, BrushComponent, DataZoomComponent, GridComponent, LegendComponent, MarkLineComponent, MarkAreaComponent,
   RadarComponent, TitleComponent, ToolboxComponent, TooltipComponent, VisualMapComponent,
@@ -10,7 +10,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { useEffect, useRef } from 'react';
 
 echarts.use([
-  LineChart, ScatterChart, BarChart, CustomChart, HeatmapChart, RadarChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent,
+  LineChart, ScatterChart, BarChart, BoxplotChart, CustomChart, HeatmapChart, RadarChart, TreemapChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent,
   MarkLineComponent, MarkAreaComponent, BrushComponent, ToolboxComponent, TitleComponent, AxisPointerComponent, VisualMapComponent,
   RadarComponent, CanvasRenderer,
 ]);

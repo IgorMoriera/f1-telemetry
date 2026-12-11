@@ -6,16 +6,19 @@ const sources = import.meta.glob('../**/*.tsx', { query: '?raw', import: 'defaul
 
 /**
  * Ids of all charts in the source. Pages pass a literal `id="..."` to <ChartCard> directly or through a wrapper
- * (<SqlChart> on the history page), so every literal `id="snake_case"` attribute counts as a chart id.
- * Chart ids are snake_case; plain HTML ids (e.g. a datalist) use hyphens and are ignored.
+ * (<SqlChart> on the history page), and tables pass `info="..."` to <Panel>, so every literal `id="snake_case"` or
+ * `info="snake_case"` attribute counts. Chart ids are snake_case; plain HTML ids (e.g. a datalist) use hyphens.
  */
 function usedChartIds(): { id: string; file: string }[] {
   const found: { id: string; file: string }[] = [];
   for (const [file, text] of Object.entries(sources)) {
-    for (const m of text.matchAll(/(?<![\w-])id="([a-z0-9_]+)"/g)) found.push({ id: m[1], file });
+    for (const m of text.matchAll(/(?<![\w-])(?:id|info)="([a-z0-9_]+)"/g)) found.push({ id: m[1], file });
   }
   return found;
 }
+
+// These two draw a chart that whoever uses them puts inside a card.
+const CARD_ADDED_BY_CALLER = ['../charts/LapTimesChart.tsx', '../pages/stats/parts.tsx'];
 
 describe('chart documentation', () => {
   const used = usedChartIds();
@@ -36,6 +39,20 @@ describe('chart documentation', () => {
         expect(doc[part].trim().length, `${id}: ${part} is too short`).toBeGreaterThan(40);
       }
     }
+  });
+
+  it('puts every chart inside a card, which is what gives it the "i" button (docs/design-standard.md)', () => {
+    const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
+    const loose: string[] = [];
+    for (const [file, text] of Object.entries(sources)) {
+      if (CARD_ADDED_BY_CALLER.includes(file)) continue;
+      for (const m of text.matchAll(/<(?:EChart|Chart|LapTimesChart)(?=[\s/>])/g)) {
+        const before = text.slice(0, m.index);
+        const open = count(before, /<ChartCard(?=[\s>])/g) - count(before, /<\/ChartCard>/g);
+        if (open <= 0) loose.push(`${file}:${before.split('\n').length}`);
+      }
+    }
+    expect(loose, `charts outside a <ChartCard>: ${loose.join(', ')}`).toEqual([]);
   });
 
   it('does not keep documentation of charts that no longer exist', () => {
