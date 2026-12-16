@@ -50,7 +50,7 @@ duckdb.sql("""
 * **TracingInsights** ([github.com/TracingInsights](https://github.com/TracingInsights)): FastF1-processed laps and car data for 2018-2022 (2018: Apache-2.0, 2019-2022: MIT), reshaped into the same tables; `dim/sessions.source` tells which source a session comes from.
 * **MultiViewer** circuit API: corner positions and pit-lane time loss.
 * FIA documents are **linked, not re-hosted**.
-* `news/news.json`: headlines and extracts belong to their publishers (**FIA**, **BBC Sport**), link back to them, and
+* `news/news.json`: headlines and extracts belong to their publishers (named in the file's `sources`), link back to them, and
   are **not** data you may reuse under this dataset's terms.
 
 This is an unofficial, non-commercial project. It is not affiliated with Formula 1, the FIA or any team. F1, FORMULA ONE and

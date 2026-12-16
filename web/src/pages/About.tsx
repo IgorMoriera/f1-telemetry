@@ -14,6 +14,14 @@ const CREDITS: { name: string; url: string; what: string; license: string }[] = 
   { name: 'DuckDB-WASM', url: 'https://duckdb.org/docs/api/wasm/overview', what: 'SQL engine that runs in your browser', license: 'MIT' },
   { name: 'FIA', url: 'https://www.fia.com/documents/championships/fia-formula-one-world-championship-14', what: 'Official decisions and regulations are linked, never re-hosted; news headlines', license: '© FIA' },
   { name: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/formula1', what: 'News headlines and summaries, linked to the stories', license: '© BBC' },
+  { name: 'Sky Sports', url: 'https://www.skysports.com/f1', what: 'News headlines, linked to the stories', license: '© Sky' },
+  { name: 'Autosport', url: 'https://www.autosport.com/f1/', what: 'News headlines, linked to the stories', license: '© Motorsport Network' },
+  { name: 'Motorsport.com', url: 'https://www.motorsport.com/f1/', what: 'News headlines, linked to the stories', license: '© Motorsport Network' },
+  { name: 'The Race', url: 'https://www.the-race.com/formula-1/', what: 'News headlines, linked to the stories', license: '© The Race' },
+  { name: 'PlanetF1', url: 'https://www.planetf1.com/', what: 'News headlines, linked to the stories', license: '© PlanetF1' },
+  { name: 'RacingNews365', url: 'https://racingnews365.com/', what: 'News headlines, linked to the stories', license: '© RacingNews365' },
+  { name: 'Motorsport.com Brasil', url: 'https://motorsport.uol.com.br/f1/', what: 'News headlines in Portuguese, linked to the stories', license: '© Motorsport Network' },
+  { name: 'Boletim do Paddock', url: 'https://boletimdopaddock.com.br/category/formula-1/', what: 'News headlines in Portuguese, linked to the stories', license: '© Boletim do Paddock' },
 ];
 
 export default function About() {

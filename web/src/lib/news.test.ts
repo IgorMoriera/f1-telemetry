@@ -53,6 +53,14 @@ describe('headlines', () => {
     expect(filterNews(items, 'drivers', 'fia')).toEqual([]);
   });
 
+  it('lists a story of two sister sites once, and under each of them when chosen', () => {
+    const original = story('2026-12-08T09:00:00Z', 'autosport', []);
+    const twin = { ...story('2026-12-08T09:01:00Z', 'motorsport', []), same_as: original.url };
+    expect(filterNews([twin, original], 'all', 'all')).toEqual([original]);
+    expect(filterNews([twin, original], 'all', 'motorsport')).toEqual([twin]);
+    expect(filterNews([twin, original], 'all', 'autosport')).toEqual([original]);
+  });
+
   it('groups by day', () => {
     const groups = groupByDay(items, Date.parse('2026-12-08T12:00:00Z'));
     expect(groups.map((g) => g.label)).toEqual(['Today', 'Yesterday', 'Tuesday 1 December']);

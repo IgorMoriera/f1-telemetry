@@ -17,7 +17,9 @@ Code: `web/src/pages/stats/` (screens) and `web/src/lib/distributions.ts`, `trac
 
 ## How the numbers are defined
 
-- **Start:** a race entry that actually started (did-not-start and excluded entries do not count).
+- **Start:** a race entry that actually started (did-not-start and excluded entries do not count). One per driver per race:
+  until 1964 a driver could move to a second car, so per-driver numbers read the view `driver_results` (`data/views.ts`),
+  which keeps the best of those rows and adds up their points.
 - **Gap to team-mate:** percentage difference in the last qualifying part both drivers set a time in. Gaps above 5%
   are ignored, because they come from crashes, rain or breakdowns. "Typical" is the median over all those races.
   Below zero the driver was ahead: −0.40% is about 0.36 s quicker on a 90-second lap.

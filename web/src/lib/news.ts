@@ -11,6 +11,8 @@ export const TOPICS = [
   { value: 'cars', label: 'Cars & testing' },
   { value: 'rules', label: 'Rules' },
   { value: 'weekend', label: 'Race weekends' },
+  { value: 'business', label: 'Business' },
+  { value: 'analysis', label: 'Analysis' },
 ] as const;
 export type Topic = (typeof TOPICS)[number]['value'];
 
@@ -52,8 +54,9 @@ export function comingUp(calendar: Calendar | null, keyDates: KeyDate[], now: nu
   return found.sort((a, b) => a.start - b.start).map(({ start: _start, ...entry }) => entry);
 }
 
+/** A story that two sister sites both ran is listed once, and in full only when one of the two is chosen. */
 export const filterNews = (items: NewsItem[], topic: Topic, source: string): NewsItem[] =>
-  items.filter((i) => (topic === 'all' || i.topics.includes(topic)) && (source === 'all' || i.source === source));
+  items.filter((i) => (topic === 'all' || i.topics.includes(topic)) && (source === 'all' ? !i.same_as : i.source === source));
 
 /** Headlines under the visitor's own calendar day, keeping their order. */
 export function groupByDay(items: NewsItem[], now: number): { label: string; items: NewsItem[] }[] {

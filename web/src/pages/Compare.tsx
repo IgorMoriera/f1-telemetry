@@ -33,7 +33,7 @@ export default function Compare() {
 
   const text = `SELECT a.year, a.round, ra.gp_name AS gp, a.team_id AS ta, b.team_id AS tb, a.position AS pa, b.position AS pb, a.grid AS ga, b.grid AS gb,
   qa.position AS qa, qb.position AS qb, a.points AS pts_a, b.points AS pts_b
-FROM results a JOIN results b ON b.race_id = a.race_id AND b.session = 'R' AND b.driver_id = '${b}'
+FROM driver_results a JOIN driver_results b ON b.race_id = a.race_id AND b.session = 'R' AND b.driver_id = '${b}'
 JOIN races ra ON ra.race_id = a.race_id
 LEFT JOIN qualifying qa ON qa.race_id = a.race_id AND qa.session = 'Q' AND qa.driver_id = a.driver_id
 LEFT JOIN qualifying qb ON qb.race_id = a.race_id AND qb.session = 'Q' AND qb.driver_id = b.driver_id

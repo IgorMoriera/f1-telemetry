@@ -85,7 +85,7 @@ function Form({ driverId }: { driverId: string }) {
   const id = ident(driverId);
   const { data, error, loading } = useAsync(
     () => sql<Visit>(`WITH mate AS (${teammateGap(`'${id}'`)})
-SELECT r.year, ra.circuit_id, r.position, mate.gap FROM results r JOIN races ra ON ra.race_id = r.race_id
+SELECT r.year, ra.circuit_id, r.position, mate.gap FROM driver_results r JOIN races ra ON ra.race_id = r.race_id
 LEFT JOIN mate ON mate.race_id = r.race_id AND mate.driver_id = r.driver_id
 WHERE r.session = 'R' AND ${started('r.')} AND r.driver_id = '${id}'`),
     [id],
@@ -145,7 +145,7 @@ function WhoShines({ selected, onPick }: { selected: string; onPick: (id: string
       sql<{ driver_id: string }>(`SELECT driver_id FROM results WHERE year = ${last} AND session IN ('R', 'S') GROUP BY driver_id ORDER BY sum(points) DESC, driver_id`),
       sql<{ circuit_id: string }>(`SELECT circuit_id FROM races WHERE year = ${last} GROUP BY circuit_id ORDER BY min(round)`),
       sql<Cell>(`WITH grid AS (SELECT DISTINCT driver_id FROM results WHERE year = ${last}),
-s AS (SELECT r.driver_id, r.year, ra.circuit_id, r.position FROM results r JOIN races ra ON ra.race_id = r.race_id
+s AS (SELECT r.driver_id, r.year, ra.circuit_id, r.position FROM driver_results r JOIN races ra ON ra.race_id = r.race_id
   WHERE r.session = 'R' AND r.position IS NOT NULL AND r.driver_id IN (SELECT driver_id FROM grid)),
 usual AS (SELECT driver_id, year, avg(position) AS p FROM s GROUP BY driver_id, year)
 SELECT s.driver_id, s.circuit_id, count(*) AS n, avg(usual.p - s.position) AS edge

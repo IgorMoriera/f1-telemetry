@@ -126,7 +126,7 @@ def cmd_calendar(args: argparse.Namespace) -> None:
 
 
 def cmd_news(args: argparse.Namespace) -> None:
-    """F1 headlines from the FIA and BBC Sport feeds (news/news.json), published on their own with --publish."""
+    """F1 headlines from the FIA and news sites' feeds (news/news.json), published on their own with --publish."""
     from . import hf_sync, news
 
     config.ensure_dirs()
@@ -221,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     hp.add_argument("--year", type=int, default=None)
     hp.set_defaults(func=cmd_hot)
     sub.add_parser("calendar", help="race calendar of this season and the next").set_defaults(func=cmd_calendar)
-    np_ = sub.add_parser("news", help="F1 headlines from the FIA and BBC Sport feeds")
+    np_ = sub.add_parser("news", help="F1 headlines from the FIA and news sites' feeds")
     np_.add_argument("--publish", action="store_true", help="upload the file if the headlines changed")
     np_.set_defaults(func=cmd_news)
     vp = sub.add_parser("validate", help="quality gate before publishing")

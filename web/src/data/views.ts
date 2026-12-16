@@ -18,6 +18,19 @@ export const VIEWS: Record<string, string> = {
   standings_constructors: 'history/standings_constructors.parquet',
 };
 
+/**
+ * `driver_results`: one row per driver per race. Until 1964 a driver could move to a second car during a race,
+ * which gives two rows in `results`, so counting those rows would count two starts. The row kept is the best one
+ * (a start before a non-start, then the best position), with the points and the pole of all of them.
+ */
+export const DRIVER_RESULTS = `CREATE OR REPLACE VIEW driver_results AS
+SELECT * REPLACE (
+  sum(points) OVER (PARTITION BY race_id, session, driver_id) AS points,
+  bool_or(pole) OVER (PARTITION BY race_id, session, driver_id) AS pole)
+FROM results
+QUALIFY row_number() OVER (PARTITION BY race_id, session, driver_id ORDER BY
+  coalesce(status_class = 'dns' OR position_text IN ('EX', 'DNP'), false), position NULLS LAST, laps DESC NULLS LAST) = 1`;
+
 let ready: Promise<void> | null = null;
 
 /** Register the files and create the views once per page load. */
@@ -26,6 +39,7 @@ export function ensureViews(): Promise<void> {
     ready = (async () => {
       for (const [alias, path] of Object.entries(VIEWS)) await attach(alias, path);
       await query(Object.keys(VIEWS).map((a) => `CREATE OR REPLACE VIEW ${a} AS SELECT * FROM read_parquet('${a}')`).join(';\n'));
+      await query(DRIVER_RESULTS);
     })();
     ready.catch(() => {
       ready = null; // allow a retry after a network failure

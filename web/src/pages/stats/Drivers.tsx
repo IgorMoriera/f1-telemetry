@@ -55,7 +55,7 @@ export default function Drivers() {
 
   const text = `WITH mate AS (${teammateGap(idList(ids))})
 SELECT r.driver_id, r.year, r.round, r.team_id, r.position, r.grid, r.points, r.status_class, r.pole, mate.gap
-FROM results r LEFT JOIN mate ON mate.race_id = r.race_id AND mate.driver_id = r.driver_id
+FROM driver_results r LEFT JOIN mate ON mate.race_id = r.race_id AND mate.driver_id = r.driver_id
 WHERE r.session = 'R' AND ${started('r.')} AND r.driver_id IN (${idList(ids)}) AND r.year BETWEEN ${from} AND ${to}
 ORDER BY r.year, r.round`;
   const { data, error, loading } = useAsync(() => sql<Entry>(text), [text]);

@@ -131,7 +131,7 @@ function Leaders(e: Era) {
   const [metric, setMetric] = useState<MetricKey>('wins');
   const m = METRICS[metric];
   const text = `SELECT d.name AS name, ${m.agg} AS v, arg_max(r.team_id, CAST(r.year AS INTEGER) * 100 + r.round) AS team_id
-FROM results r JOIN drivers d USING (driver_id)
+FROM driver_results r JOIN drivers d USING (driver_id)
 WHERE ${m.where} AND r.year ${between(e)}
 GROUP BY d.name ORDER BY v DESC, d.name LIMIT 15`;
   return (
@@ -344,7 +344,7 @@ const ELO_COLORS = ['#e10600', '#3d8bff', '#3ecf8e', '#f5a524', '#b16cff', '#00d
 
 function Elo(e: Era) {
   const dims = useDims();
-  const eloSql = `SELECT year, round, driver_id, position FROM results WHERE session = 'R' AND status_class NOT IN ('dns', 'dsq') ORDER BY year, round`;
+  const eloSql = `SELECT year, round, driver_id, position FROM driver_results WHERE session = 'R' AND status_class NOT IN ('dns', 'dsq') ORDER BY year, round`;
   const { data, error, loading } = useAsync(() => sql<{ year: number; round: number; driver_id: string; position: number | null }>(eloSql), []);
 
   const ratings = useMemo(() => {

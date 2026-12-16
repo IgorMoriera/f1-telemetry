@@ -85,7 +85,7 @@ const RECORDS: { title: string; query: string; value: (v: number, row: RecordRow
   {
     title: 'Longest wait for a first win',
     query: `WITH s AS (SELECT driver_id, position, row_number() OVER (PARTITION BY driver_id ORDER BY year, round) AS start
-  FROM results WHERE session = 'R' AND ${started()}),
+  FROM driver_results WHERE session = 'R' AND ${started()}),
 f AS (SELECT driver_id, min(start) AS start FROM s WHERE position = 1 GROUP BY 1)
 SELECT d.name AS who, d.driver_id, f.start AS v, NULL AS detail FROM f JOIN drivers d ON d.driver_id = f.driver_id ORDER BY v DESC LIMIT 1`,
     value: (v) => `${ordinal(v)} start`,

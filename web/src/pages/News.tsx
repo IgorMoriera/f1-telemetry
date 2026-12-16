@@ -1,7 +1,7 @@
 // News: what is coming up, and Formula 1 headlines that open on the publisher's own site (see docs/news.md).
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Empty, PageHeader, Panel, riseAt, Segmented, Spinner, useAsync } from '../components/ui';
+import { Empty, PageHeader, Panel, riseAt, Segmented, Select, Spinner, useAsync } from '../components/ui';
 import { KEY_DATES } from '../content/keyDates';
 import { getCalendar, getNews, type News as NewsDoc } from '../data/api';
 import { comingUp, filterNews, groupByDay, TOPICS, type Topic } from '../lib/news';
@@ -45,6 +45,7 @@ function Headlines({ news }: { news: NewsDoc }) {
   const topic = TOPICS.find((t) => t.value === params.get('topic'))?.value ?? 'all';
   const source = news.sources.find((s) => s.id === params.get('source'))?.id ?? 'all';
   const names = Object.fromEntries(news.sources.map((s) => [s.id, s.name]));
+  const portuguese = new Set(news.sources.filter((s) => s.lang === 'pt').map((s) => s.id));
   const found = filterNews(news.items, topic, source);
   const visible = found.slice(0, shown);
 
@@ -58,9 +59,10 @@ function Headlines({ news }: { news: NewsDoc }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <Segmented<Topic> value={topic} onChange={(v) => pick('topic', v)} options={[...TOPICS]} />
-        <Segmented value={source} onChange={(v) => pick('source', v)} options={[{ value: 'all', label: 'All sources' }, ...news.sources.map((s) => ({ value: s.id, label: s.name }))]} />
+        <Select label="Source" value={source} onChange={(v) => pick('source', v)}
+          options={[{ value: 'all', label: 'All sources' }, ...news.sources.map((s) => ({ value: s.id, label: s.lang === 'pt' ? `${s.name} (PT)` : s.name }))]} />
       </div>
       {found.length === 0 && <Empty>No headline matches this filter right now.</Empty>}
       {groupByDay(visible, now).map((group) => (
@@ -74,8 +76,9 @@ function Headlines({ news }: { news: NewsDoc }) {
                   <div className="flex items-center gap-2 text-xs text-muted">
                     <span className="rounded border border-line px-1.5 py-px font-semibold text-fg">{names[i.source] ?? i.source}</span>
                     <time dateTime={i.published}>{new Date(i.published).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time>
+                    {portuguese.has(i.source) && <span title="In Portuguese">PT</span>}
                   </div>
-                  <h3 className="mt-1 font-semibold leading-snug group-hover:text-accent">{i.title} <span className="text-muted">↗</span></h3>
+                  <h3 lang={portuguese.has(i.source) ? 'pt-BR' : undefined} className="mt-1 font-semibold leading-snug group-hover:text-accent">{i.title} <span className="text-muted">↗</span></h3>
                   {i.summary && <p className="mt-1 text-sm leading-relaxed text-muted">{i.summary}</p>}
                 </a>
               </li>
@@ -98,7 +101,7 @@ export default function News() {
     <>
       <PageHeader
         title="News"
-        subtitle="Formula 1 headlines from the FIA and BBC Sport, checked every three hours. Each one opens on the publisher's own site."
+        subtitle="Formula 1 headlines from the FIA and nine news sites, checked every three hours. Each one opens on the publisher's own site."
       />
       <ComingUp />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">

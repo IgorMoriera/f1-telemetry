@@ -15,7 +15,7 @@ over the same Parquet files the charts use.
 | Page | What you can do |
 |---|---|
 | **Home** | Current championship (drivers and constructors), points progression, last race, next race, data freshness |
-| **News** | F1 headlines from the FIA and BBC Sport with a short summary and a link to the story, key dates, filters by subject ([`docs/news.md`](docs/news.md)) |
+| **News** | F1 headlines from the FIA and nine news sites, each linking to the story, key dates, filters by subject and source ([`docs/news.md`](docs/news.md)) |
 | **Analysis** | Pick a session and drivers: lap times, tyre stints, speed/throttle/brake/gear traces on a shared distance axis, delta time, mini-sector winners, corner table, track map with a linked cursor |
 | **Compare** | Two drivers head to head: qualifying and race results, teammate battles with confidence intervals (Wilson), timeline |
 | **Teams** | Team scorecard: seven metrics standardised (z-scores) and combined with weights **you** choose into a Team Performance Index; radar and scatter views |
@@ -107,7 +107,7 @@ npm test && npm run typecheck && npm run build
 | `f1lab fia --years …` | FIA document index, penalties read from the decision PDFs (10 s between requests, as robots.txt asks) |
 | `f1lab tracks` | Circuit outlines, sectors and numbered corners |
 | `f1lab hot` | The few small JSON files the home page reads |
-| `f1lab news [--publish]` | FIA and BBC Sport feeds → `news/news.json`, published on its own |
+| `f1lab news [--publish]` | FIA and news sites' feeds → `news/news.json`, published on its own |
 | `f1lab validate` | Quality gate (exit code 1 on failure) |
 | `f1lab docs` | Regenerate `docs/data-dictionary.md` from the schemas |
 | `f1lab publish` | One atomic commit to the Hugging Face dataset |
@@ -118,7 +118,7 @@ npm test && npm run typecheck && npm run build
 |---|---|---|
 | `ci.yml` | every push and pull request | ruff + pytest; type-check + vitest + production build |
 | `data-update.yml` | every 3 h from Friday to Monday (UTC) and daily at 06:00 UTC; or manually | pull previous state → f1db (daily) → FIA documents → sessions → telemetry → outlines → home files → quality gate → publish |
-| `news.yml` | every 3 h; or manually | FIA and BBC Sport feeds → the headlines of the News page |
+| `news.yml` | every 3 h; or manually | FIA and news sites' feeds → the headlines of the News page |
 | `backfill.yml` | manually | Past seasons, optionally with telemetry. Work is saved as it goes; run it again to continue |
 | `site-deploy.yml` | push to `main` that touches `web/`; or manually | Build and deploy to GitHub Pages |
 | `keepalive.yml` | monthly | Re-enables the scheduled updates, because GitHub disables schedules after 60 days without repository activity |
@@ -172,6 +172,6 @@ team's symbol alone) in `web/src/assets/logos/teams/` and pick the tile colour i
 * [TracingInsights](https://github.com/TracingInsights) — FastF1-processed laps and telemetry for 2018-2022 (repositories `TracingInsights/2018` … `2022`; 2018: Apache-2.0, 2019-2022: MIT). Changes: reshaped into the tables above, laps selected as for OpenF1, telemetry resampled on a 10 m grid.
 * [MultiViewer](https://multiviewer.app) circuit API — corner positions.
 * [FIA documents](https://www.fia.com/documents/championships/fia-formula-one-world-championship-14) — **linked, not re-hosted**; the site reads them politely (10 s between requests).
-* News headlines and summaries belong to their publishers (FIA, BBC Sport) and link to them; see [`docs/news.md`](docs/news.md).
+* News headlines and summaries belong to their publishers and link to them; see [`docs/news.md`](docs/news.md).
 * [flag-icons](https://github.com/lipis/flag-icons) — MIT. Driver portraits are loaded from the address OpenF1 publishes.
 * F1, FORMULA ONE and related marks are trademarks of Formula One Licensing B.V. Team names and logos belong to their owners and are used only to identify them.
