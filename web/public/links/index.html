@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrackData · links</title>
+<meta name="description" content="Dados e notícias da Fórmula 1, em português: o site de dados, o canal no Telegram e as notícias das últimas 24 horas.">
+<meta name="theme-color" content="#1d1a1c">
+<link rel="icon" href="avatar.jpg">
+<style>
+  /* The page of the link in the bio of @trackdata.news. Standalone on purpose: no framework, no third-party request.
+     The news come from a small public file that is rewritten when a news post goes out (see trackdata/links.py in the
+     automation); the page shows only what is under 24 hours old, whatever the file still holds. */
+  @font-face { font-family: "Shantell Sans"; font-weight: 400; font-display: swap;
+               src: url("fonts/shantell-400.woff2") format("woff2"); }
+  @font-face { font-family: "Shantell Sans"; font-weight: 700; font-display: swap;
+               src: url("fonts/shantell-700.woff2") format("woff2"); }
+  :root { --bg: #1d1a1c; --card: #2b2a33; --ink: #f4efe3; --muted: #beb6b2; --rule: #4a4446;
+          --coral: #ff5a4e; --blue: #c3e0f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.4;
+         font-family: "Shantell Sans", ui-rounded, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 36px 20px 40px; }
+  header { text-align: center; margin-bottom: 28px; }
+  .avatar { width: 96px; height: 96px; border-radius: 50%; display: block; margin: 0 auto 14px;
+            border: 3px solid var(--rule); }
+  h1 { margin: 0; font-size: 1.7rem; letter-spacing: .01em; }
+  .handle { margin: 2px 0 10px; color: var(--muted); font-size: .95rem; }
+  .bio { margin: 0; font-size: 1rem; }
+  .btn { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 2px solid var(--rule);
+         border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; }
+  .btn:hover, .btn:focus-visible { border-color: var(--blue); }
+  .btn.main { background: var(--coral); border-color: var(--coral); color: var(--bg); }
+  .btn.main:hover, .btn.main:focus-visible { border-color: var(--ink); }
+  .btn strong { display: block; font-size: 1.1rem; }
+  .btn span { display: block; font-size: .88rem; opacity: .85; margin-top: 2px; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  h2 { font-size: 1.05rem; margin: 30px 0 4px; color: var(--blue); }
+  .note { margin: 0 0 14px; color: var(--muted); font-size: .85rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .news { background: var(--card); border: 2px solid var(--rule); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+  .news a.headline { color: var(--ink); font-weight: 700; font-size: 1.02rem; text-decoration: none; display: block; }
+  .news a.headline:hover, .news a.headline:focus-visible { text-decoration: underline; text-decoration-color: var(--coral);
+                                                         text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .meta { margin-top: 6px; font-size: .82rem; color: var(--muted); }
+  .meta a { color: var(--blue); text-decoration: none; margin-left: 6px; }
+  .meta a:hover, .meta a:focus-visible { text-decoration: underline; }
+  .state { color: var(--muted); font-size: .92rem; padding: 6px 2px; }
+  footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="avatar" src="avatar.jpg" width="96" height="96" alt="Logotipo do TrackData: linhas coloridas que se cruzam">
+    <h1>TrackData</h1>
+    <p class="handle">@trackdata.news</p>
+    <p class="bio">Dados e notícias da Fórmula 1, em português.</p>
+  </header>
+
+  <a class="btn main" href="https://igormoriera.github.io/f1-telemetry/" target="_blank" rel="noopener noreferrer">
+    <strong>Site de dados da F1</strong>
+    <span>Voltas, telemetria, circuitos, equipes e história desde 1950. Gratuito, em inglês.</span>
+  </a>
+  <a class="btn" href="https://t.me/trackdatanews" target="_blank" rel="noopener noreferrer">
+    <strong>Canal no Telegram</strong>
+    <span>Os posts e os links das fontes, logo que saem.</span>
+  </a>
+
+  <h2>Notícias das últimas 24 horas</h2>
+  <p class="note">Resumos nossos. Cada notícia leva à matéria completa, na fonte.</p>
+  <ul id="news" aria-live="polite"><li class="state">Carregando as notícias…</li></ul>
+
+  <footer>Os links aqui ficam no ar por 24 horas.</footer>
+</main>
+<script>
+(function () {
+  var DATA = "https://huggingface.co/datasets/Igor-Moreira/trackdata-media/resolve/main/links/noticias.json";
+  var DAY = 24 * 3600 * 1000, SHOWN = 5;
+  var list = document.getElementById("news");
+
+  function say(text) {
+    list.replaceChildren();
+    var li = document.createElement("li");
+    li.className = "state";
+    li.textContent = text;
+    list.appendChild(li);
+  }
+
+  function safe(url) {  // only addresses that start with https: nothing else becomes a link
+    try { return new URL(url).protocol === "https:" ? url : ""; } catch (e) { return ""; }
+  }
+
+  function ago(ms) {
+    var minutes = Math.max(1, Math.round(ms / 60000));
+    return minutes < 60 ? "há " + minutes + " min" : "há " + Math.round(minutes / 60) + " h";
+  }
+
+  function link(text, url, className) {
+    var a = document.createElement("a");
+    a.textContent = text;
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    if (className) a.className = className;
+    return a;
+  }
+
+  function render(items) {
+    var now = Date.now();
+    var fresh = (items || []).filter(function (item) {
+      var when = Date.parse(item.published);
+      return when <= now + 60000 && now - when < DAY && item.sources && item.sources.some(function (s) { return safe(s.url); });
+    }).sort(function (a, b) { return Date.parse(b.published) - Date.parse(a.published); }).slice(0, SHOWN);
+    if (!fresh.length) { say("Nenhuma notícia nas últimas 24 horas. As próximas aparecem aqui."); return; }
+    list.replaceChildren();
+    fresh.forEach(function (item) {
+      var sources = item.sources.filter(function (s) { return safe(s.url); });
+      var li = document.createElement("li");
+      li.className = "news";
+      li.appendChild(link(item.headline, sources[0].url, "headline"));
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.appendChild(document.createTextNode(ago(now - Date.parse(item.published)) + " · " + sources[0].name));
+      sources.slice(1).forEach(function (s) { meta.appendChild(link(s.name, s.url)); });
+      li.appendChild(meta);
+      list.appendChild(li);
+    });
+  }
+
+  fetch(DATA, { cache: "no-store" })
+    .then(function (response) {
+      if (response.status === 404) return { items: [] };  // the file only exists once a first news post has gone out
+      if (!response.ok) throw new Error(response.status);
+      return response.json();
+    })
+    .then(function (data) { render(data.items); })
+    .catch(function () { say("Não consegui carregar as notícias agora. O canal do Telegram tem tudo."); });
+})();
+</script>
+</body>
+</html>
